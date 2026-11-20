@@ -1,0 +1,30 @@
+---
+import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../layouts/Base.astro";
+import Divider from "../components/Divider.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+const { entry: page, cacheHint } = await getEmDashEntry("pages", slug);
+if (!page) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const seo = getSeoMeta(page, { siteTitle, siteUrl: Astro.url.origin, path: Astro.url.pathname.replace(/\/$/, "") });
+---
+
+<Base title={seo.title} pageTitle={seo.ogTitle} description={seo.description} canonical={seo.canonical} content={{ collection: "pages", id: page.data.id, slug }}>
+	<header class="hero">
+		<div class="hero-grid" aria-hidden="true"></div>
+		<div class="wrap hero-inner" style="max-width:860px;padding-top:88px;padding-bottom:72px;">
+			<span class="label signal">// woxware</span>
+			<h1 class="h1" style="font-size:clamp(38px,5vw,64px);" {...page.edit.title}>{page.data.title}</h1>
+		</div>
+	</header>
+	<Divider />
+	<article class="prose" style="max-width:760px;margin:0 auto;padding:72px 24px 120px;">
+		<PortableText value={page.data.content} />
+	</article>
+</Base>

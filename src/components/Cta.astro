@@ -1,0 +1,13 @@
+---
+interface Props { title: string; text?: string; href?: string; button?: string }
+const { title, text, href = "/contact", button = "Book a systems consultation" } = Astro.props;
+---
+<section class="wrap" style="padding-bottom:120px;">
+	<div class="cta">
+		<div class="stack" style="gap:12px;max-width:680px;">
+			<h2 set:html={title} />
+			{text && <p class="small" style="font-size:17px;color:rgba(255,255,255,.72);">{text}</p>}
+		</div>
+		<a href={href} class="btn">{button}</a>
+	</div>
+</section>

@@ -1,0 +1,1275 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "Woxware",
+		"description": "Woxware website — dark direction",
+		"author": "Woxware"
+	},
+	"settings": {
+		"title": "Woxware",
+		"tagline": "Open Business Systems — run your company on software you own."
+	},
+	"collections": [
+		{
+			"slug": "posts",
+			"label": "Blog posts",
+			"labelSingular": "Blog post",
+			"urlPattern": "/blog/{slug}",
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "excerpt",
+					"label": "Excerpt",
+					"type": "text",
+					"searchable": true
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "featured_image",
+					"label": "Featured image (optional — replaces the code tile)",
+					"type": "image"
+				},
+				{
+					"slug": "tile",
+					"label": "Card tile text (e.g. per_seat++)",
+					"type": "string"
+				},
+				{
+					"slug": "tone",
+					"label": "Card colour",
+					"type": "select",
+					"validation": {
+						"options": [
+							"dark",
+							"navy",
+							"green"
+						]
+					}
+				},
+				{
+					"slug": "author_name",
+					"label": "Author name",
+					"type": "string"
+				},
+				{
+					"slug": "read_time",
+					"label": "Read time (e.g. 5 min read)",
+					"type": "string"
+				},
+				{
+					"slug": "quote",
+					"label": "Pull quote",
+					"type": "text"
+				},
+				{
+					"slug": "quote_by",
+					"label": "Pull quote attribution",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"slug": "case_studies",
+			"label": "Case studies",
+			"labelSingular": "Case study",
+			"urlPattern": "/case-studies/{slug}",
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Client name",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "sector",
+					"label": "Sector",
+					"type": "string"
+				},
+				{
+					"slug": "summary",
+					"label": "Summary",
+					"type": "text",
+					"searchable": true
+				},
+				{
+					"slug": "challenge",
+					"label": "The challenge",
+					"type": "text"
+				},
+				{
+					"slug": "building",
+					"label": "What we built",
+					"type": "text"
+				},
+				{
+					"slug": "result",
+					"label": "One-line result",
+					"type": "string"
+				},
+				{
+					"slug": "featured",
+					"label": "Featured on home & case studies",
+					"type": "boolean"
+				},
+				{
+					"slug": "screenshot",
+					"label": "Screenshot",
+					"type": "image"
+				},
+				{
+					"slug": "metrics",
+					"label": "Metrics",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "value",
+								"label": "Value",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "label",
+								"label": "Label",
+								"type": "string",
+								"required": true
+							}
+						]
+					}
+				},
+				{
+					"slug": "content",
+					"label": "Full story",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "position",
+					"label": "Sort order",
+					"type": "integer"
+				}
+			]
+		},
+		{
+			"slug": "pricing",
+			"label": "Pricing parts",
+			"labelSingular": "Pricing part",
+			"urlPattern": "/pricing#{slug}",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "tag",
+					"label": "Tag (e.g. one-time)",
+					"type": "string"
+				},
+				{
+					"slug": "price",
+					"label": "Price text",
+					"type": "string"
+				},
+				{
+					"slug": "body",
+					"label": "Description",
+					"type": "text"
+				},
+				{
+					"slug": "items",
+					"label": "What's included",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "item",
+								"label": "Item",
+								"type": "string",
+								"required": true
+							}
+						]
+					}
+				},
+				{
+					"slug": "featured",
+					"label": "Highlight this part",
+					"type": "boolean"
+				},
+				{
+					"slug": "position",
+					"label": "Sort order",
+					"type": "integer"
+				}
+			]
+		},
+		{
+			"slug": "faqs",
+			"label": "Pricing FAQs",
+			"labelSingular": "FAQ",
+			"urlPattern": "/pricing#{slug}",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "question",
+					"label": "Question",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "answer",
+					"label": "Answer",
+					"type": "text",
+					"required": true
+				},
+				{
+					"slug": "position",
+					"label": "Sort order",
+					"type": "integer"
+				}
+			]
+		},
+		{
+			"slug": "company",
+			"label": "Company details",
+			"labelSingular": "Company details",
+			"urlPattern": "/contact#{slug}",
+			"supports": [
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Name",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "hero_title",
+					"label": "Home hero — headline",
+					"type": "string"
+				},
+				{
+					"slug": "hero_highlight",
+					"label": "Home hero — highlighted words",
+					"type": "string"
+				},
+				{
+					"slug": "hero_lead",
+					"label": "Home hero — paragraph",
+					"type": "text"
+				},
+				{
+					"slug": "email",
+					"label": "Email",
+					"type": "string"
+				},
+				{
+					"slug": "phone",
+					"label": "Phone",
+					"type": "string"
+				},
+				{
+					"slug": "whatsapp",
+					"label": "WhatsApp link (https://wa.me/...)",
+					"type": "string"
+				},
+				{
+					"slug": "location",
+					"label": "Location",
+					"type": "string"
+				},
+				{
+					"slug": "reply_time",
+					"label": "Reply time (e.g. one working day)",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"slug": "pages",
+			"label": "Pages",
+			"labelSingular": "Page",
+			"urlPattern": "/{slug}",
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search",
+				"seo"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "portableText",
+					"searchable": true
+				}
+			]
+		}
+	],
+	"taxonomies": [
+		{
+			"name": "category",
+			"label": "Topics",
+			"labelSingular": "Topic",
+			"hierarchical": true,
+			"collections": [
+				"posts"
+			],
+			"terms": [
+				{
+					"slug": "operations",
+					"label": "Operations"
+				},
+				{
+					"slug": "open-source",
+					"label": "Open source"
+				},
+				{
+					"slug": "pricing",
+					"label": "Pricing"
+				},
+				{
+					"slug": "ai-automation",
+					"label": "AI & automation"
+				}
+			]
+		}
+	],
+	"menus": [
+		{
+			"name": "primary",
+			"label": "Primary Navigation",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Platform",
+					"url": "/platform"
+				},
+				{
+					"type": "custom",
+					"label": "Solutions",
+					"url": "/solutions"
+				},
+				{
+					"type": "custom",
+					"label": "Pricing",
+					"url": "/pricing"
+				},
+				{
+					"type": "custom",
+					"label": "Case studies",
+					"url": "/case-studies"
+				},
+				{
+					"type": "custom",
+					"label": "Blog",
+					"url": "/blog"
+				},
+				{
+					"type": "custom",
+					"label": "About",
+					"url": "/about"
+				}
+			]
+		}
+	],
+	"content": {
+		"posts": [
+			{
+				"id": "post-one-brand",
+				"slug": "one-brand-every-document",
+				"status": "published",
+				"data": {
+					"title": "One brand, every document",
+					"excerpt": "Why group companies end up with quotations that look like five different businesses.",
+					"tile": "1 brand",
+					"tone": "green",
+					"author_name": "[Author name]",
+					"read_time": "[Read time]",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k62",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Why group companies end up with quotations that look like five different businesses.",
+									"_key": "k63",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k64",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "[Full article coming soon — write it in the EmDash admin.]",
+									"_key": "k65",
+									"marks": []
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"operations"
+					]
+				}
+			},
+			{
+				"id": "post-systems-first",
+				"slug": "systems-first-then-ai",
+				"status": "published",
+				"data": {
+					"title": "Systems first, then AI",
+					"excerpt": "Why automation and AI agents fail on top of messy processes — and what to fix first.",
+					"tile": "ai.on()",
+					"tone": "dark",
+					"author_name": "[Author name]",
+					"read_time": "[Read time]",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k58",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Why automation and AI agents fail on top of messy processes — and what to fix first.",
+									"_key": "k59",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k60",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "[Full article coming soon — write it in the EmDash admin.]",
+									"_key": "k61",
+									"marks": []
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"ai-automation"
+					]
+				}
+			},
+			{
+				"id": "post-zoho-odoo",
+				"slug": "zoho-odoo-or-open-source",
+				"status": "published",
+				"data": {
+					"title": "Zoho, Odoo or open source: a guide for growing companies",
+					"excerpt": "Product-first, self-service or service-first? What actually changes for a 30-person team.",
+					"tile": "A / B / C",
+					"tone": "navy",
+					"author_name": "[Author name]",
+					"read_time": "[Read time]",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k54",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Product-first, self-service or service-first? What actually changes for a 30-person team.",
+									"_key": "k55",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k56",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "[Full article coming soon — write it in the EmDash admin.]",
+									"_key": "k57",
+									"marks": []
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"open-source"
+					]
+				}
+			},
+			{
+				"id": "post-democracy",
+				"slug": "a-company-is-a-democracy",
+				"status": "published",
+				"data": {
+					"title": "A company is a democracy. Every change is a bill.",
+					"excerpt": "How to turn rule changes from corridor conversations into a tracked, repeatable process.",
+					"tile": "REQ→LIVE",
+					"tone": "dark",
+					"author_name": "[Author name]",
+					"read_time": "[Read time]",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k50",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "How to turn rule changes from corridor conversations into a tracked, repeatable process.",
+									"_key": "k51",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k52",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "[Full article coming soon — write it in the EmDash admin.]",
+									"_key": "k53",
+									"marks": []
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"operations"
+					]
+				}
+			},
+			{
+				"id": "post-open-source",
+				"slug": "open-source-will-outlast-the-software-giants",
+				"status": "published",
+				"data": {
+					"title": "Open source will outlast the software giants",
+					"excerpt": "Linux runs the internet and Android runs the phones. Business software is next.",
+					"tile": "{ open }",
+					"tone": "green",
+					"author_name": "[Author name]",
+					"read_time": "[Read time]",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k46",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Linux runs the internet and Android runs the phones. Business software is next.",
+									"_key": "k47",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k48",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "[Full article coming soon — write it in the EmDash admin.]",
+									"_key": "k49",
+									"marks": []
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"open-source"
+					]
+				}
+			},
+			{
+				"id": "post-per-seat",
+				"slug": "why-per-user-pricing-punishes-growing-companies",
+				"status": "published",
+				"data": {
+					"title": "Why per-user pricing punishes growing companies",
+					"excerpt": "Every hire adds to every subscription. The maths of the per-seat model, and the alternative.",
+					"tile": "per_seat++",
+					"tone": "navy",
+					"author_name": "[Author name]",
+					"read_time": "[Read time]",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k42",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Every hire adds to every subscription. The maths of the per-seat model, and the alternative.",
+									"_key": "k43",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k44",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "[Full article coming soon — write it in the EmDash admin.]",
+									"_key": "k45",
+									"marks": []
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"pricing"
+					]
+				}
+			},
+			{
+				"id": "post-ten-people",
+				"slug": "past-ten-people-your-company-needs-a-system",
+				"status": "published",
+				"data": {
+					"title": "Past ten people, your company needs a system",
+					"excerpt": "Four or five people can run a business on WhatsApp and memory. Here's what breaks after that — and how to know it's time.",
+					"tile": "10+",
+					"tone": "dark",
+					"author_name": "[Author name]",
+					"read_time": "[Read time]",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k0",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Every company starts with people. A founder, a few partners, the first hires. At that size, the business runs on trust and memory — and it works.",
+									"_key": "k1",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k2",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Quotes go out from a template someone saved on their laptop. Approvals happen in a WhatsApp group. Everyone knows who the key client is, because everyone was in the meeting. When something goes wrong, you lean across the desk and fix it.",
+									"_key": "k3",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k4",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Then the company grows past ten people, and the same habits start to cost money.",
+									"_key": "k5",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "h2",
+							"_key": "k6",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "What breaks after ten",
+									"_key": "k7",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k8",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "The problem isn't that people get worse. It's that the business starts depending on specific people to function. Knowledge sits in heads. Every request needs a chase. The quotation that went out last week doesn't match the one before it, and nobody is quite sure who approved the discount.",
+									"_key": "k9",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"listItem": "bullet",
+							"level": 1,
+							"_key": "k10",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Decisions are made in calls and chats, so there's no record of who approved what.",
+									"_key": "k11",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"listItem": "bullet",
+							"level": 1,
+							"_key": "k12",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Documents drift: the same company sends quotes that look like they came from different businesses.",
+									"_key": "k13",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"listItem": "bullet",
+							"level": 1,
+							"_key": "k14",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Holidays and resignations become risks, because the process leaves with the person.",
+									"_key": "k15",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"listItem": "bullet",
+							"level": 1,
+							"_key": "k16",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Managers spend their time chasing status instead of improving the work.",
+									"_key": "k17",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "h2",
+							"_key": "k18",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "From people to process",
+									"_key": "k19",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k20",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "If a company has to run without depending on particular people, it needs process. Not a binder of rules nobody reads, but a system: requests that are raised in one place, approvals that are recorded, documents that are generated the same way every time.",
+									"_key": "k21",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k22",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Think of it like a parliament passing a bill. A finance manager proposes a change. It goes for review and approval. Someone builds it, and then everyone follows the new rule. When that flow lives in a system instead of in corridors, the company stops forgetting.",
+									"_key": "k23",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "h2",
+							"_key": "k24",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Then, and only then, scale",
+									"_key": "k25",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k26",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Once the processes run as a system, you can optimise them: automate the repetitive steps, put AI agents on top, and see the whole business in one place. Trying to automate before the process exists just makes the chaos faster.",
+									"_key": "k27",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "h2",
+							"_key": "k28",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Five signs it's time",
+									"_key": "k29",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"listItem": "number",
+							"level": 1,
+							"_key": "k30",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "You've passed ten people, or you will this year.",
+									"_key": "k31",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"listItem": "number",
+							"level": 1,
+							"_key": "k32",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "You can't answer \"who approved this?\" without asking around.",
+									"_key": "k33",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"listItem": "number",
+							"level": 1,
+							"_key": "k34",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "Your quotations and invoices don't look like one company.",
+									"_key": "k35",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"listItem": "number",
+							"level": 1,
+							"_key": "k36",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "One person leaving would stall a whole part of the business.",
+									"_key": "k37",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"listItem": "number",
+							"level": 1,
+							"_key": "k38",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "You're paying for five or six tools that don't talk to each other.",
+									"_key": "k39",
+									"marks": []
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k40",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "If three or more sound familiar, your company is ready to move from people to process.",
+									"_key": "k41",
+									"marks": []
+								}
+							]
+						}
+					],
+					"quote": "Four or five people can run a company without a system. Past ten, they need one.",
+					"quote_by": "[Founder name], Woxware"
+				},
+				"taxonomies": {
+					"category": [
+						"operations"
+					]
+				}
+			}
+		],
+		"case_studies": [
+			{
+				"id": "cs-kat",
+				"slug": "kat-group",
+				"status": "published",
+				"data": {
+					"title": "KAT Group",
+					"sector": "construction & contracting",
+					"position": 1,
+					"featured": true,
+					"summary": "KAT Group is moving from a people-run company to one that runs on process: one brand across every quotation, and approvals that don't get lost.",
+					"challenge": "A group that presents as one brand, but whose quotations and documents didn't look like one — and whose approvals lived in people's heads.",
+					"building": "One system for quotations, approvals and project documents, so every output carries the same brand and every decision is on record.",
+					"result": "[One-line result for KAT Group]",
+					"metrics": [
+						{
+							"value": "[—]",
+							"label": "team size"
+						},
+						{
+							"value": "[—]",
+							"label": "approvals / month"
+						},
+						{
+							"value": "[—]",
+							"label": "hours saved"
+						}
+					]
+				}
+			},
+			{
+				"id": "cs-manpowerhub",
+				"slug": "manpowerhub",
+				"status": "published",
+				"data": {
+					"title": "ManpowerHub",
+					"sector": "manpower supply",
+					"position": 2,
+					"featured": false,
+					"summary": "A workforce platform for worker records, deployments, timesheets and client billing.",
+					"result": "[One-line result for ManpowerHub]",
+					"metrics": []
+				}
+			},
+			{
+				"id": "cs-crystalheal",
+				"slug": "crystalheal",
+				"status": "published",
+				"data": {
+					"title": "Crystalheal",
+					"sector": "e-commerce",
+					"position": 3,
+					"featured": false,
+					"summary": "An online store connected to stock, orders and accounting from day one.",
+					"result": "[One-line result for Crystalheal]",
+					"metrics": []
+				}
+			}
+		],
+		"pricing": [
+			{
+				"id": "price-impl",
+				"slug": "implementation",
+				"status": "published",
+				"data": {
+					"title": "Implementation",
+					"tag": "one-time",
+					"price": "[Quoted per project]",
+					"position": 1,
+					"featured": false,
+					"body": "Mapping your processes, configuring and customising the platform, migrating data and training your team.",
+					"items": [
+						{
+							"item": "Process workshops"
+						},
+						{
+							"item": "Custom fields, rules and documents"
+						},
+						{
+							"item": "Data migration and training"
+						}
+					]
+				}
+			},
+			{
+				"id": "price-hosting",
+				"slug": "hosting",
+				"status": "published",
+				"data": {
+					"title": "Hosting",
+					"tag": "flat monthly",
+					"price": "[Monthly price]",
+					"position": 2,
+					"featured": true,
+					"body": "Secure managed servers sized to your company — not to your headcount.",
+					"items": [
+						{
+							"item": "Managed cloud hosting"
+						},
+						{
+							"item": "Backups and monitoring"
+						},
+						{
+							"item": "Unlimited users"
+						}
+					]
+				}
+			},
+			{
+				"id": "price-support",
+				"slug": "support",
+				"status": "published",
+				"data": {
+					"title": "Support & consulting",
+					"tag": "ongoing",
+					"price": "[Retainer]",
+					"position": 3,
+					"featured": false,
+					"body": "A team that knows your system, adding workflows and AI as you grow.",
+					"items": [
+						{
+							"item": "Dedicated support team"
+						},
+						{
+							"item": "New workflows and modules"
+						},
+						{
+							"item": "Automation and AI on top"
+						}
+					]
+				}
+			}
+		],
+		"faqs": [
+			{
+				"id": "faq-1",
+				"slug": "faq-1",
+				"status": "published",
+				"data": {
+					"question": "If the software is free, what am I paying for?",
+					"answer": "The work around it: understanding your processes, building the system to fit them, running the servers and supporting your team. That's where the value is — the code itself stays open.",
+					"position": 1
+				}
+			},
+			{
+				"id": "faq-2",
+				"slug": "faq-2",
+				"status": "published",
+				"data": {
+					"question": "Does it really cost the same for 20 people or 200?",
+					"answer": "There's no per-user fee. Hosting is sized to the load your company puts on the system, so very large teams may need larger servers — but you never pay for a seat.",
+					"position": 2
+				}
+			},
+			{
+				"id": "faq-3",
+				"slug": "faq-3",
+				"status": "published",
+				"data": {
+					"question": "How is this different from Zoho or Odoo?",
+					"answer": "They're products you configure yourself, priced per user. We're a service: our team builds and runs the system with you, on fully open-source technology, at a flat cost.",
+					"position": 3
+				}
+			},
+			{
+				"id": "faq-4",
+				"slug": "faq-4",
+				"status": "published",
+				"data": {
+					"question": "What happens if we want to leave?",
+					"answer": "You keep your data and the system is built on open source, so you're never locked in. We'd rather earn your business every month than trap it.",
+					"position": 4
+				}
+			},
+			{
+				"id": "faq-5",
+				"slug": "faq-5",
+				"status": "published",
+				"data": {
+					"question": "How long does an implementation take?",
+					"answer": "It depends on how many processes and modules you start with. After the mapping workshops we give you a clear plan and timeline before any build begins.",
+					"position": 5
+				}
+			}
+		],
+		"company": [
+			{
+				"id": "company-main",
+				"slug": "main",
+				"status": "published",
+				"data": {
+					"title": "Woxware",
+					"hero_title": "Run your company on software",
+					"hero_highlight": "you own.",
+					"hero_lead": "Woxware builds the operating system for growing companies — CRM, workflows, meetings, documents — on fully open-source technology. No per-user licences. No lock-in. Built around how you actually work.",
+					"email": "",
+					"phone": "",
+					"whatsapp": "",
+					"location": "United Arab Emirates",
+					"reply_time": "[time frame]"
+				}
+			}
+		],
+		"pages": [
+			{
+				"id": "privacy",
+				"slug": "privacy",
+				"status": "draft",
+				"data": {
+					"title": "Privacy policy",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"_key": "k66",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"text": "[Privacy policy — add the text in the EmDash admin, then publish this page.]",
+									"_key": "k67",
+									"marks": []
+								}
+							]
+						}
+					]
+				}
+			}
+		]
+	}
+}

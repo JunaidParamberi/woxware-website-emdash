@@ -1,0 +1,123 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Divider from "../components/Divider.astro";
+import { getCompany } from "../utils/company";
+import { saveEnquiry } from "../utils/enquiries";
+
+const company = await getCompany();
+const needs = ["Workflows & approvals", "CRM & sales", "Replacing Microsoft / Zoho", "E-commerce", "Automation & AI", "A custom app"];
+
+// Prefill from the home-page / newsletter forms (GET ?name=&email=&size=)
+const q = Astro.url.searchParams;
+let status: "idle" | "sent" | "error" = "idle";
+let values: Record<string, string> = { name: q.get("name") ?? "", email: q.get("email") ?? "", size: q.get("size") ?? "" };
+
+if (Astro.request.method === "POST") {
+	const form = await Astro.request.formData();
+	values = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
+	if (values.website) {
+		status = "sent"; // honeypot: silently accept bots
+	} else if (!values.name || !values.email) {
+		status = "error";
+	} else {
+		const ok = await saveEnquiry({
+			name: values.name,
+			company: values.company ?? "",
+			email: values.email,
+			phone: values.phone ?? "",
+			size: values.size ?? "",
+			needs: form.getAll("needs").map(String).join(", "),
+			message: values.message ?? "",
+		});
+		status = ok ? "sent" : "error";
+	}
+}
+const sizes = ["Under 10 people", "10–25 people", "25–50 people", "50–200 people", "200+ people"];
+---
+
+<Base title="Contact" description="Tell us how your business runs today. We'll show you the system it could run on.">
+	<PageHero label="// contact">
+		<Fragment slot="title">Let's map <span class="grad">your system.</span></Fragment>
+		<p class="lead" style="max-width:620px;">Tell us how your business runs today. We'll show you the system it could run on.</p>
+	</PageHero>
+	<Divider />
+
+	<section class="wrap" style="padding-top:96px;padding-bottom:120px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:48px;align-items:start;">
+		{status === "sent" ? (
+			<div class="panel form-box" role="status">
+				<span class="label">// received</span>
+				<h2 style="margin:0;font-weight:600;font-size:30px;letter-spacing:-.03em;">Thanks — we've got it.</h2>
+				<p class="body">We'll reply within {company.replyTime} to set up a call at a time that suits you.</p>
+				<a href="/" class="btn-ghost" style="align-self:flex-start;">Back to home</a>
+			</div>
+		) : (
+			<form method="post" class="panel form-box">
+				<div class="stack" style="gap:6px;margin-bottom:4px;"><span class="label" style="font-size:12px;">// form</span><h2 style="margin:0;font-weight:600;font-size:26px;letter-spacing:-.03em;">Book a systems consultation</h2></div>
+				{status === "error" && <p role="alert" style="margin:0;padding:12px 14px;border:1px solid rgba(251,83,60,.5);border-radius:6px;color:#FFB4A8;font-size:14px;">Please add your name and work email{company.email ? <> — or write to us at <a href={`mailto:${company.email}`}>{company.email}</a></> : ""}.</p>}
+				<div class="two">
+					<div class="f"><label for="c-name" class="field-label">Full name</label><input id="c-name" name="name" required class="field" placeholder="Your name" value={values.name} /></div>
+					<div class="f"><label for="c-company" class="field-label">Company</label><input id="c-company" name="company" class="field" placeholder="Company name" value={values.company} /></div>
+					<div class="f"><label for="c-email" class="field-label">Work email</label><input id="c-email" name="email" type="email" required class="field" placeholder="name@company.com" value={values.email} /></div>
+					<div class="f"><label for="c-phone" class="field-label">Phone / WhatsApp</label><input id="c-phone" name="phone" type="tel" class="field" placeholder="+971" value={values.phone} /></div>
+				</div>
+				<div class="f"><label for="c-size" class="field-label">Team size</label>
+					<select id="c-size" name="size" class="field">{sizes.map((s) => <option selected={values.size === s}>{s}</option>)}</select>
+				</div>
+				<fieldset style="border:0;margin:0;padding:0;">
+					<legend class="field-label" style="margin-bottom:10px;">What do you need help with?</legend>
+					<div class="checks">{needs.map((n) => <label class="check"><input type="checkbox" name="needs" value={n} />{n}</label>)}</div>
+				</fieldset>
+				<div class="f"><label for="c-msg" class="field-label">How does your business run today?</label><textarea id="c-msg" name="message" rows="4" class="field" placeholder="Tell us about your team, tools and what's not working…">{values.message}</textarea></div>
+				<div aria-hidden="true" style="position:absolute;left:-9999px;"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+				<button type="submit" class="btn" style="justify-content:center;">Book a systems consultation</button>
+			</form>
+		)}
+
+		<aside class="stack" style="gap:16px;">
+			<div class="table">
+				<div class="th mono signal-c">// what happens next</div>
+				<div class="tr step"><span class="mono">01</span><div><strong>We reply within {company.replyTime}</strong><span>to set up a call at a time that suits you.</span></div></div>
+				<div class="tr step"><span class="mono">02</span><div><strong>A consultation, not a sales pitch</strong><span>We learn how your company runs and where it's stuck.</span></div></div>
+				<div class="tr step"><span class="mono">03</span><div><strong>A clear system plan</strong><span>What we'd build, in what order, and what it costs.</span></div></div>
+			</div>
+			<div class="table">
+				<div class="th mono">// reach us directly</div>
+				<div class="tr kv"><span class="mono">email</span>{company.email ? <a href={`mailto:${company.email}`}>{company.email}</a> : <strong>[Email address]</strong>}</div>
+				<div class="tr kv"><span class="mono">phone / whatsapp</span>{company.phone ? <a href={company.whatsapp || `tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a> : <strong>[Phone number]</strong>}</div>
+				<div class="tr kv"><span class="mono">location</span><strong style="display:inline-flex;align-items:center;gap:8px;"><span class="dot" style="width:7px;height:7px;"></span>{company.location}</strong></div>
+			</div>
+			<div class="note" aria-hidden="true">
+				<img src="/media/octobot.svg" alt="" width="64" height="57" />
+				<span>Not a SaaS. An enterprise-grade system, open source, implemented for you.</span>
+			</div>
+		</aside>
+	</section>
+</Base>
+
+<style>
+	.form-box { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: clamp(24px, 4vw, 40px); }
+	.form-box::before { content: ""; position: absolute; width: 600px; height: 600px; left: -260px; top: -320px; background: radial-gradient(circle, rgba(173,241,91,.12), transparent 62%); pointer-events: none; }
+	.form-box > * { position: relative; }
+	.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+	.f { display: flex; flex-direction: column; gap: 6px; }
+	.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+	.check { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; font-size: 14px; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+	.check:hover { border-color: rgba(173,241,91,.5); background: rgba(173,241,91,.05); }
+	.check input { width: 17px; height: 17px; accent-color: #ADF15B; }
+	.table { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; font-size: 15px; }
+	.th { padding: 20px 28px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--lime); }
+	.signal-c { color: var(--signal); }
+	.tr { padding: 18px 28px; border-bottom: 1px solid var(--line-soft); }
+	.tr:last-child { border-bottom: 0; }
+	.step { display: flex; gap: 18px; padding-top: 22px; padding-bottom: 22px; }
+	.step .mono { color: var(--lime); }
+	.step div { display: flex; flex-direction: column; }
+	.step strong { font-weight: 600; }
+	.step div span { font-size: 15px; color: rgba(255,255,255,.64); line-height: 1.6; }
+	.kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+	.kv .mono { font-size: 13px; color: rgba(255,255,255,.6); }
+	.kv strong, .kv a { font-weight: 600; }
+	.note { border: 1px solid rgba(173,241,91,.2); border-radius: var(--r-md); padding: 28px; display: flex; align-items: center; gap: 20px; background: linear-gradient(150deg, rgba(173,241,91,.1), var(--surface) 60%); font-size: 15px; line-height: 1.5; color: rgba(255,255,255,.8); }
+	.note img { width: 64px; height: auto; flex: none; }
+</style>

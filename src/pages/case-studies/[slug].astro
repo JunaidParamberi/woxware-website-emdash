@@ -1,0 +1,60 @@
+---
+import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import Divider from "../../components/Divider.astro";
+import Cta from "../../components/Cta.astro";
+import { resolveStarterSiteIdentity } from "../../utils/site-identity";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+const { entry: study, cacheHint } = await getEmDashEntry("case_studies", slug);
+if (!study) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const seo = getSeoMeta(study, { siteTitle, siteUrl: Astro.url.origin, path: Astro.url.pathname.replace(/\/$/, "") });
+const d = study.data;
+---
+
+<Base title={seo.title} pageTitle={seo.ogTitle} description={seo.description ?? d.summary} canonical={seo.canonical} image={seo.ogImage} content={{ collection: "case_studies", id: d.id, slug }}>
+	<header class="hero">
+		<div class="hero-grid" aria-hidden="true"></div>
+		<div class="glow glow-lime" aria-hidden="true" style="width:900px;height:900px;right:-240px;top:-380px;"></div>
+		<div class="wrap hero-inner" style="padding-top:72px;padding-bottom:88px;">
+			<a href="/case-studies" class="mono" style="align-self:flex-start;font-size:13px;color:rgba(255,255,255,.66);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;">← all case studies</a>
+			<span class="label signal">// case study · {d.sector}</span>
+			<h1 class="h1" {...study.edit.title}>{d.title}</h1>
+			{d.summary && <p class="lead" {...study.edit.summary}>{d.summary}</p>}
+		</div>
+	</header>
+	<Divider />
+
+	<section class="wrap" style="padding-top:80px;padding-bottom:40px;">
+		<div class="jgrid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));">
+			<div class="placeholder-shot" style="min-height:420px;">
+				{d.screenshot?.src ? <img src={d.screenshot.src} alt={d.screenshot.alt || d.title} /> : <span>[{d.title} screenshot]</span>}
+			</div>
+			<div class="stack" style="background:var(--bg);padding:clamp(28px,4vw,48px);gap:20px;">
+				{d.challenge && <div class="stack" style="gap:6px;"><span class="label signal" style="font-size:12px;">the challenge</span><p class="small" style="font-size:16px;line-height:1.65;">{d.challenge}</p></div>}
+				{d.building && <div class="stack" style="gap:6px;"><span class="label" style="font-size:12px;">what we built</span><p class="small" style="font-size:16px;line-height:1.65;">{d.building}</p></div>}
+				{d.result && <div class="stack" style="gap:6px;"><span class="label lavender" style="font-size:12px;">the result</span><p style="margin:0;font-size:17px;line-height:1.6;font-weight:500;">{d.result}</p></div>}
+				{d.metrics?.length > 0 && (
+					<div class="jgrid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-radius:6px;">
+						{d.metrics.map((m: any) => (
+							<div style="background:var(--surface);padding:16px;"><div style="font-weight:600;font-size:26px;letter-spacing:-.03em;">{m.value}</div><div class="mono" style="font-size:12px;color:rgba(255,255,255,.6);">{m.label}</div></div>
+						))}
+					</div>
+				)}
+			</div>
+		</div>
+	</section>
+
+	{d.content?.length > 0 && (
+		<article class="prose" style="max-width:760px;margin:0 auto;padding:56px 24px 40px;">
+			<PortableText value={d.content} />
+		</article>
+	)}
+	<div style="height:80px"></div>
+	<Cta title="Your company could be the next story here." />
+</Base>

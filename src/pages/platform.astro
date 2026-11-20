@@ -1,0 +1,119 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Divider from "../components/Divider.astro";
+import Cta from "../components/Cta.astro";
+import Arrow from "../components/Arrow.astro";
+
+const modules = [
+	["01", "CRM & Sales", "Leads, deals, clients and follow-ups in one pipeline, linked to every quote and invoice.", "Salesforce, HubSpot"],
+	["02", "Workflow Automation", "Requests, approvals and business rules that run themselves — with a full record of who decided what.", "email chains, Power Automate"],
+	["03", "Meetings", "Video calls and scheduling inside the same system your team already works in.", "Google Meet, Zoom"],
+	["04", "Team Chat", "Channels and direct messages tied to the clients, projects and requests they're about.", "Slack, Teams"],
+	["05", "Sheets & Docs", "Shared spreadsheets and documents that live next to your live business data.", "Google Sheets, Excel"],
+	["06", "Mail", "Business email on your own domain, connected to contacts and records.", "Outlook, Gmail for business"],
+	["07", "Quotations & Invoicing", "Every quote and invoice generated from one template set — always on-brand.", "Word templates, Zoho Invoice"],
+	["08", "HR & Projects", "Employees, leave, payroll inputs, tasks and project timelines in one place.", "separate HR and PM tools"],
+	["09", "E-commerce", "Online stores wired directly into stock, orders and accounting.", "a disconnected storefront"],
+];
+const status = [["licence", "open source"], ["source code", "yours to inspect"], ["your data", "exportable, any time"], ["per-user fee", "0"]];
+const docs = [["quotation", false], ["invoice", true], ["delivery note", false]] as const;
+---
+
+<Base title="Platform" description="Ten modules that replace the stack of subscriptions most companies juggle — on one open platform.">
+	<header class="hero">
+		<div class="hero-grid" aria-hidden="true" style="mask-image:radial-gradient(ellipse 70% 80% at 75% 45%,#000 25%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 80% at 75% 45%,#000 25%,transparent 75%);"></div>
+		<div class="glow glow-lime" aria-hidden="true" style="width:820px;height:820px;right:-160px;top:-200px;"></div>
+		<div class="wrap split" style="position:relative;z-index:2;padding-top:96px;padding-bottom:112px;gap:48px;">
+			<div class="stack" style="gap:24px;">
+				<span class="label signal">// the platform</span>
+				<h1 class="h1">Everything your company runs on. <span class="grad">One open platform.</span></h1>
+				<p class="lead" style="max-width:560px;">Ten modules that replace the stack of subscriptions most companies juggle — under one brand, on one system, shaped around your processes.</p>
+			</div>
+			<div class="orb" aria-hidden="true">
+				<div style="inset:0;border:1px solid rgba(255,255,255,.08);"></div>
+				<div style="inset:14%;border:1px dashed rgba(173,241,91,.25);"></div>
+				<div class="ring" style="inset:22%;border:1px solid #ADF15B;"></div>
+				<div class="ring ring-2" style="inset:22%;border:1px solid #ADF15B;"></div>
+				<div style="inset:22%;background:radial-gradient(circle,rgba(173,241,91,.22),#0E1220 70%);border:1px solid rgba(173,241,91,.4);"></div>
+				<img class="float" src="/media/octobot.svg" alt="" />
+			</div>
+		</div>
+	</header>
+
+	<Divider />
+	<section class="wrap section stack-lg">
+		<div class="head-row">
+			<div class="stack" style="gap:16px;">
+				<span class="label">// 01 — modules</span>
+				<h2 class="h2">One system with many arms.</h2>
+			</div>
+			<p class="body">Like our Octobot, each module reaches into a different part of the business — and they all share the same data, the same users and the same brand.</p>
+		</div>
+		<div class="jgrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr));">
+			{modules.map(([n, t, d, instead]) => (
+				<article class="cell" style="padding:30px 24px;">
+					<span class="label" style="font-size:12px;">{n}</span>
+					<h3 style="margin:0;font-weight:600;font-size:19px;">{t}</h3>
+					<p class="small" style="font-size:14px;">{d}</p>
+					<span class="foot">replaces <span style="color:rgba(255,255,255,.88);">{instead}</span></span>
+				</article>
+			))}
+			<article class="cell lit" style="padding:30px 24px;">
+				<span class="label" style="font-size:12px;">10</span>
+				<h3 style="margin:0;font-weight:600;font-size:19px;">Custom Apps</h3>
+				<p class="small" style="font-size:14px;color:rgba(255,255,255,.75);">Anything your business needs that doesn't exist yet — built on the same open foundation.</p>
+				<a href="/contact" class="link-arrow" style="margin-top:auto;color:var(--lime);">Tell us what you need <Arrow /></a>
+			</article>
+		</div>
+	</section>
+
+	<Divider />
+	<section class="wrap section split">
+		<div class="stack">
+			<span class="label lavender">// 02 — one brand</span>
+			<h2 class="h2">One company. One brand. On every document.</h2>
+			<p class="body">A group can look like one brand on its website and like five different companies in its quotations. When every document comes from the same system, your brand stays consistent — automatically.</p>
+		</div>
+		<div class="panel docs" aria-hidden="true">
+			<div class="glow" style="width:400px;height:400px;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(187,181,250,.14),transparent 65%);"></div>
+			{docs.map(([name, lit]) => (
+				<div class:list={["doc", { lit }]}>
+					<div style="height:8px;width:46%;background:#ADF15B;border-radius:2px;"></div>
+					<div class="ln" style="width:80%"></div><div class="ln" style="width:64%"></div><div class="ln" style="width:72%"></div>
+					<div class="mono" style={`margin-top:auto;font-size:11px;color:${lit ? "#ADF15B" : "rgba(255,255,255,.6)"};`}>{name}</div>
+				</div>
+			))}
+		</div>
+	</section>
+
+	<Divider />
+	<section class="wrap section split">
+		<div class="terminal" aria-hidden="true" style="background:var(--surface);font-size:14px;line-height:2;">
+			<div class="terminal-bar"><span style="background:#FB533C"></span><span style="background:#BBB5FA"></span><span style="background:#ADF15B"></span></div>
+			<div style="padding:20px 24px;">
+				<div style="color:rgba(255,255,255,.5);">$ woxware status</div>
+				{status.map(([k, v]) => <div class="kv"><span style="color:#ADF15B;">{k}</span><span>{v}</span></div>)}
+				<div class="kv"><span style="color:#ADF15B;">lock-in</span><span>none<span class="caret">▌</span></span></div>
+			</div>
+		</div>
+		<div class="stack">
+			<span class="label">// 03 — open by design</span>
+			<h2 class="h2">You can see inside. You can take it with you.</h2>
+			<p class="body">Closed vendors ask you to trust a black box. Woxware runs on open-source technology: the code can be inspected, your data stays yours, and nothing stops you from leaving — which is exactly why our clients stay.</p>
+		</div>
+	</section>
+
+	<Cta title='Replace six subscriptions with <span class="accent">one system you own.</span>' />
+</Base>
+
+<style>
+	.orb { position: relative; justify-self: center; width: min(380px, 80%); aspect-ratio: 1; }
+	.orb > div { position: absolute; border-radius: 50%; }
+	.orb img { position: absolute; left: 32%; top: 34%; width: 36%; height: auto; }
+	.docs { position: relative; overflow: hidden; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 28px; border-radius: var(--r-lg); }
+	.doc { position: relative; background: var(--surface-2); border: 1px solid rgba(255,255,255,.1); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 8px; aspect-ratio: 3 / 4; }
+	.doc.lit { border-color: rgba(173,241,91,.35); transform: translateY(-12px); box-shadow: 0 20px 50px -20px rgba(173,241,91,.35); }
+	.doc .ln { height: 5px; background: rgba(255,255,255,.14); border-radius: 2px; }
+	.kv { display: grid; grid-template-columns: 140px 1fr; }
+</style>

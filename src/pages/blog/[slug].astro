@@ -1,0 +1,96 @@
+---
+import { getEmDashEntry, getEmDashCollection, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import Divider from "../../components/Divider.astro";
+import { resolveStarterSiteIdentity } from "../../utils/site-identity";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+const { entry: post, cacheHint } = await getEmDashEntry("posts", slug);
+if (!post) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const seo = getSeoMeta(post, { siteTitle, siteUrl: Astro.url.origin, path: Astro.url.pathname.replace(/\/$/, "") });
+const d = post.data;
+const category = d.terms?.category?.[0];
+const author = d.author_name || d.byline?.displayName || "Woxware";
+const date = d.publishedAt
+	? d.publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
+	: null;
+
+const { entries: recent } = await getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 4 });
+const more = recent.filter((p) => p.id !== post.id).slice(0, 3);
+const accent = ["#ADF15B", "#BBB5FA", "#FB533C"];
+---
+
+<Base title={seo.title} pageTitle={seo.ogTitle} description={seo.description ?? d.excerpt} canonical={seo.canonical} image={seo.ogImage} content={{ collection: "posts", id: d.id, slug }}>
+	<header class="hero">
+		<div class="hero-grid" aria-hidden="true" style="mask-image:radial-gradient(ellipse 70% 80% at 50% 30%,#000 25%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 80% at 50% 30%,#000 25%,transparent 75%);"></div>
+		<div class="glow" aria-hidden="true" style="width:900px;height:700px;left:50%;top:-420px;transform:translateX(-50%);border-radius:0;background:radial-gradient(ellipse,rgba(173,241,91,.14),transparent 65%);"></div>
+		<div class="wrap hero-inner" style="max-width:860px;padding-top:72px;padding-bottom:88px;gap:22px;">
+			<a href="/blog" class="mono back">← back to the journal</a>
+			{category && <a href={`/blog?category=${category.slug}`} class="label signal" style="text-decoration:none;">// {category.label.toLowerCase()}</a>}
+			<h1 style="margin:0;font-weight:600;font-size:clamp(36px,5vw,62px);line-height:1.04;letter-spacing:-.04em;" {...post.edit.title}>{d.title}</h1>
+			{d.excerpt && <p class="lead" {...post.edit.excerpt}>{d.excerpt}</p>}
+			<div class="byline">
+				<div class="avatar" aria-hidden="true"><img src="/media/octobot.svg" alt="" /></div>
+				<div style="display:flex;flex-direction:column;font-size:14px;">
+					<span style="font-weight:600;">{author}</span>
+					<span class="mono" style="font-size:12px;color:rgba(255,255,255,.6);">{[date, d.read_time].filter(Boolean).join(" · ")}</span>
+				</div>
+			</div>
+		</div>
+	</header>
+	<Divider />
+
+	<article class="prose" style="max-width:760px;margin:0 auto;padding:80px 24px 40px;">
+		<PortableText value={d.content} />
+		{d.quote && (
+			<figure class="pull">
+				<blockquote>“{d.quote}”</blockquote>
+				{d.quote_by && <figcaption class="mono">— {d.quote_by}</figcaption>}
+			</figure>
+		)}
+	</article>
+
+	<section class="wrap" style="max-width:760px;padding-top:32px;padding-bottom:96px;">
+		<div class="post-cta">
+			<div class="stack" style="gap:6px;max-width:420px;">
+				<span style="font-weight:600;font-size:22px;letter-spacing:-.02em;">See where your company stands.</span>
+				<span class="small">We'll map your processes with you — no obligation.</span>
+			</div>
+			<a href="/contact" class="btn">Book a consultation</a>
+		</div>
+	</section>
+
+	{more.length > 0 && (
+		<Fragment>
+			<Divider />
+			<section class="wrap stack" style="padding-top:96px;padding-bottom:120px;gap:32px;">
+				<div class="stack" style="gap:12px;"><span class="label lavender">// keep reading</span><h2 style="margin:0;font-weight:600;font-size:32px;letter-spacing:-.035em;">More from the journal</h2></div>
+				<div class="jgrid jgrid-3">
+					{more.map((p, i) => (
+						<a href={`/blog/${p.id}`} class="cell" style="padding:28px;gap:10px;text-decoration:none;color:#fff;">
+							<span class="mono" style={`font-size:12px;color:${accent[i]};`}>{p.data.terms?.category?.[0]?.label?.toLowerCase() ?? "journal"}</span>
+							<h3 style="margin:0;font-weight:600;font-size:19px;line-height:1.35;">{p.data.title}</h3>
+						</a>
+					))}
+				</div>
+			</section>
+		</Fragment>
+	)}
+</Base>
+
+<style>
+	.back { align-self: flex-start; font-size: 13px; color: rgba(255,255,255,.66); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+	.back:hover { color: var(--lime); }
+	.byline { display: flex; align-items: center; gap: 14px; margin-top: 8px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.08); }
+	.avatar { width: 44px; height: 44px; border-radius: 6px; background: var(--surface); border: 1px solid rgba(173,241,91,.3); display: flex; align-items: center; justify-content: center; }
+	.avatar img { width: 26px; height: auto; }
+	.pull { position: relative; overflow: hidden; margin: 48px 0; background: var(--surface); border: 1px solid rgba(173,241,91,.25); border-radius: var(--r-md); padding: 36px; display: flex; flex-direction: column; gap: 16px; }
+	.pull blockquote { margin: 0; padding: 0; border: 0; background: none; font-size: 26px; line-height: 1.35; font-weight: 600; letter-spacing: -.02em; color: #fff; }
+	.pull figcaption { font-size: 13px; color: var(--lime); }
+	.post-cta { border: 1px solid rgba(173,241,91,.25); border-radius: var(--r-md); padding: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; background: linear-gradient(150deg, rgba(173,241,91,.1), var(--surface) 60%); }
+</style>

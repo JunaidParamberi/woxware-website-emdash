@@ -1,0 +1,69 @@
+---
+import { getCompany } from "../utils/company";
+const company = await getCompany();
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+	<div class="footer-grid wrap">
+		<div class="footer-brand">
+			<img src="/media/logo.svg" alt="Woxware" width="192" height="30" />
+			<p>Open Business Systems for growing companies. Fully open source, implemented for you. {company.location}.</p>
+			<form class="footer-news" action="/contact" method="get">
+				<label for="footer-news" class="field-label">Get new articles from the journal</label>
+				<div>
+					<input id="footer-news" name="email" type="email" placeholder="name@company.com" class="field" style="flex:1 1 200px;width:auto;min-height:46px;" />
+					<button type="submit" class="btn" style="min-height:46px;padding:0 18px;font-size:15px;">Subscribe</button>
+				</div>
+			</form>
+		</div>
+		<div class="footer-col">
+			<span class="label">// platform</span>
+			<a href="/platform">Modules</a>
+			<a href="/solutions">Solutions</a>
+			<a href="/pricing">Pricing</a>
+		</div>
+		<div class="footer-col">
+			<span class="label">// company</span>
+			<a href="/about">About</a>
+			<a href="/case-studies">Case studies</a>
+			<a href="/blog">Blog</a>
+			<a href="/contact">Contact</a>
+		</div>
+		<div class="footer-col">
+			<span class="label">// get in touch</span>
+			<a href="https://woxware.io">woxware.io</a>
+			{company.email ? <a href={`mailto:${company.email}`}>{company.email}</a> : <span>[Email address]</span>}
+			{company.phone ? <a href={`tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a> : <span>[Phone / WhatsApp]</span>}
+		</div>
+	</div>
+	<div class="wrap footer-mark" aria-hidden="true">woxware</div>
+	<div class="wrap footer-bottom">
+		<span>© {year} Woxware. All rights reserved.</span>
+		<span class="mono" style="display:inline-flex;align-items:center;gap:8px;"><span class="dot" style="width:7px;height:7px;"></span>built in the open</span>
+	</div>
+</footer>
+
+<style>
+	.footer { position: relative; overflow: hidden; border-top: 1px solid rgba(255,255,255,.08); background: var(--bg); z-index: 3; }
+	.footer::before {
+		content: ""; position: absolute; inset: 0; pointer-events: none;
+		background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+		background-size: 56px 56px;
+		mask-image: linear-gradient(to bottom, #000, transparent 85%); -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+	}
+	.footer > * { position: relative; }
+	.footer-grid { padding-top: 72px; padding-bottom: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 40px; }
+	.footer-brand { grid-column: span 2; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+	.footer-brand img { height: 30px; width: auto; align-self: flex-start; }
+	.footer-brand p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 360px; }
+	.footer-news { display: flex; flex-direction: column; gap: 8px; max-width: 400px; margin-top: 8px; }
+	.footer-news > div { display: flex; gap: 8px; flex-wrap: wrap; }
+	.footer-news .field { flex: 1 1 200px; width: auto; min-height: 46px; }
+	.footer-col { display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+	.footer-col a, .footer-col span:not(.label) { color: var(--muted); text-decoration: none; transition: color .2s ease; }
+	.footer-col a:hover { color: var(--lime); }
+	.footer-mark { font-weight: 700; font-size: clamp(64px, 15vw, 210px); line-height: .8; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1px rgba(173,241,91,.22); white-space: nowrap; overflow: hidden; padding-top: 12px; }
+	.footer-bottom { padding-top: 22px; padding-bottom: 32px; border-top: 1px solid rgba(255,255,255,.08); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: rgba(255,255,255,.6); }
+	@media (max-width: 640px) { .footer-brand { grid-column: auto; } }
+</style>

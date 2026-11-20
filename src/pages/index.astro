@@ -1,0 +1,507 @@
+---
+import { getEmDashCollection, getEmDashEntry } from "emdash";
+import Base from "../layouts/Base.astro";
+import Divider from "../components/Divider.astro";
+import Arrow from "../components/Arrow.astro";
+import { tileFor } from "../utils/tiles";
+
+const [{ entry: home, cacheHint: homeHint }, { entries: studies, cacheHint: studyHint }, { entries: posts, cacheHint: postHint }] =
+	await Promise.all([
+		getEmDashEntry("company", "main"),
+		getEmDashCollection("case_studies", { orderBy: { position: "asc" }, limit: 3 }),
+		getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 3 }),
+	]);
+if (Astro.cache?.enabled) {
+	if (homeHint) Astro.cache.set(homeHint);
+	Astro.cache.set(studyHint);
+	Astro.cache.set(postHint);
+}
+const h = (home?.data ?? {}) as Record<string, any>;
+const heroTitle = h.hero_title || "Run your company on software";
+const heroHighlight = h.hero_highlight || "you own.";
+const heroLead =
+	h.hero_lead ||
+	"Woxware builds the operating system for growing companies — CRM, workflows, meetings, documents — on fully open-source technology. No per-user licences. No lock-in. Built around how you actually work.";
+
+const featured = studies.find((s) => s.data.featured) ?? studies[0];
+const others = studies.filter((s) => s !== featured).slice(0, 2);
+
+const modules = [
+	["CRM & Sales", "Leads, deals and clients in one pipeline.", "M9 11.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 20a6 6 0 0 1 12 0M16 4.5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"],
+	["Workflow Automation", "Requests, approvals and rules that run themselves.", "M3 3h6v6H3zM15 15h6v6h-6zM9 6h4a3 3 0 0 1 3 3v6"],
+	["Meetings", "Video calls without another subscription.", "M3 6h13v12H3zM16 10.5l5-3v9l-5-3"],
+	["Team Chat", "Channels and messages tied to real work.", "M4 5h16v11H9l-5 4z"],
+	["Sheets & Docs", "Shared files that live next to your data.", "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18"],
+	["Mail", "Business email on your own domain.", "M3 5h18v14H3zM3 7l9 6 9-6"],
+	["Quotations & Invoicing", "Every document on-brand, every time.", "M6 3h9l4 4v14H6zM9 12h7M9 16h5"],
+	["HR & Projects", "People, payroll, tasks and timelines.", "M3 7h18v13H3zM9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"],
+	["E-commerce", "Online stores wired into stock and orders.", "M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6M10 20h.01M18 20h.01"],
+];
+const chips = [
+	["CRM & Sales", 17.9, 17.7, "#ADF15B"],
+	["Invoicing", 82.1, 17.7, "#ADF15B"],
+	["HR & People", 14.3, 50, "#ADF15B"],
+	["Workflows", 85.7, 50, "#BBB5FA"],
+	["Sheets & Docs", 17.9, 82.3, "#BBB5FA"],
+	["Mail & Chat", 82.1, 82.3, "#ADF15B"],
+] as const;
+const spokes = [
+	["M280 260 L100 92", "#ADF15B", "0s"],
+	["M280 260 L460 92", "#ADF15B", "-.6s"],
+	["M280 260 L80 260", "#ADF15B", "-1.2s"],
+	["M280 260 L480 260", "#BBB5FA", "-.3s"],
+	["M280 260 L100 428", "#BBB5FA", "-.9s"],
+	["M280 260 L460 428", "#ADF15B", "-1.5s"],
+];
+const compare = [
+	["source code", "Closed", "Mostly closed / open-core", "Fully open"],
+	["pricing", "Per user, per month", "Per user, per month", "Flat: hosting + service"],
+	["approach", "Product + partner network", "Self-service product", "Consult, build, run with you"],
+	["fit", "Your process bends to the tool", "Templates", "Built around your process"],
+	["leaving", "Hard", "Hard", "Your code, your data"],
+];
+const steps = [
+	["01", "Map", "We sit with your team and map how work actually moves."],
+	["02", "Build", "We configure and customise the open-source system around those processes."],
+	["03", "Launch", "We migrate your data, train your people and go live."],
+	["04", "Evolve", "Ongoing support, new workflows, and AI layered on as you grow."],
+];
+const bills = [[8, 14], [18, 15], [34, 16], [60, 17], [100, 18]];
+---
+
+<Base title="Woxware — Open Business Systems" description="Run your company on software you own. Open-source business systems — CRM, workflows, documents — implemented for you. No per-user licences.">
+	<!-- 01 HERO -->
+	<header class="hero home-hero">
+		<div class="hero-media" aria-hidden="true">
+			<video autoplay muted loop playsinline poster="/media/hero-poster.jpg" src="/media/hero.mp4"></video>
+			<div style="background:rgba(11,14,23,.55)"></div>
+			<div style="background:linear-gradient(90deg,rgba(11,14,23,.97) 0%,rgba(11,14,23,.82) 42%,rgba(11,14,23,.45) 100%)"></div>
+			<div style="top:auto;height:260px;background:linear-gradient(to top,#0B0E17,rgba(11,14,23,0))"></div>
+			<div style="bottom:auto;height:160px;background:linear-gradient(to bottom,rgba(11,14,23,.9),rgba(11,14,23,0))"></div>
+		</div>
+		<div class="hero-grid" aria-hidden="true" style="mask-image:radial-gradient(ellipse 80% 70% at 60% 40%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 70% at 60% 40%,#000 30%,transparent 80%);"></div>
+		<div class="glow glow-lime" aria-hidden="true" style="width:900px;height:900px;right:-220px;top:-260px;"></div>
+
+		<div id="top" class="wrap home-hero-grid">
+			<div class="stack" style="gap:28px;">
+				<span class="pill"><span class="dot pulse"></span>Open Business Systems</span>
+				<h1 class="h1" style="font-size:clamp(46px,6vw,82px);line-height:.98;">{heroTitle} <span class="grad">{heroHighlight}</span></h1>
+				<p class="lead" style="max-width:560px;">{heroLead}</p>
+				<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:4px;">
+					<a href="/contact" class="btn">Book a systems consultation <Arrow /></a>
+					<a href="/solutions" class="btn-ghost">See how it works</a>
+				</div>
+			</div>
+
+			<figure class="diagram" role="img" aria-label="Diagram: one open Woxware system at the centre, connected to CRM, Invoicing, HR, Workflows, Docs and Mail">
+				<svg viewBox="0 0 560 520" width="100%" height="100%" aria-hidden="true">
+					<defs>
+						<radialGradient id="wxCore" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ADF15B" stop-opacity=".35"></stop><stop offset="100%" stop-color="#ADF15B" stop-opacity="0"></stop></radialGradient>
+					</defs>
+					<circle cx="280" cy="260" r="190" fill="none" stroke="rgba(255,255,255,.06)"></circle>
+					<circle cx="280" cy="260" r="130" fill="none" stroke="rgba(255,255,255,.08)" stroke-dasharray="2 6"></circle>
+					<circle cx="280" cy="260" r="120" fill="url(#wxCore)"></circle>
+					{spokes.map(([d]) => <path d={d} stroke="rgba(255,255,255,.12)" stroke-width="1"></path>)}
+					{spokes.map(([d, c, delay]) => <path class="flow" d={d} stroke={c} stroke-width="1.6" fill="none" style={`animation-delay:${delay}`}></path>)}
+					<path class="flow-slow" d="M100 92 Q 280 20 460 92" stroke="rgba(255,255,255,.22)" fill="none"></path>
+					<path class="flow-slow" d="M100 428 Q 280 500 460 428" stroke="rgba(255,255,255,.22)" fill="none"></path>
+					<circle class="ring" cx="280" cy="260" r="70" fill="none" stroke="#ADF15B"></circle>
+					<circle class="ring ring-2" cx="280" cy="260" r="70" fill="none" stroke="#ADF15B"></circle>
+					<circle cx="280" cy="260" r="64" fill="#0E1220" stroke="rgba(173,241,91,.5)" stroke-width="1.2"></circle>
+				</svg>
+				<img class="diagram-core float" src="/media/octobot.svg" alt="" />
+				{chips.map(([label, x, y, c]) => (
+					<div class="chip" style={`left:${x}%;top:${y}%;`}><span style={`background:${c}`}></span>{label}</div>
+				))}
+			</figure>
+		</div>
+
+		<div class="wrap" style="position:relative;z-index:2;padding-bottom:72px;">
+			<div class="promise-strip">
+				{["Fully open source", "Never priced per user", "Implemented by our team", "Your code, your data"].map((t, i) => (
+					<div><span class="mono" style="font-size:12px;color:var(--lime);">0{i + 1}</span><span>{t}</span></div>
+				))}
+			</div>
+		</div>
+	</header>
+
+	<!-- 02 PROBLEM -->
+	<Divider />
+	<section class="wrap section split reveal">
+		<div class="stack" style="gap:20px;">
+			<span class="label signal">// 02 — the problem</span>
+			<h2 class="h2">The world's businesses run on software they'll never own.</h2>
+			<p class="body">Microsoft, Salesforce and the other giants keep their code closed and charge you per seat, every month, forever. As you grow, the bill grows. Your processes get bent to fit their product — and leaving means starting over.</p>
+		</div>
+		<figure class="panel bill">
+			<figcaption><span>What happens to your bill as you hire</span><span class="mono">illustrative</span></figcaption>
+			<div class="bill-bars" role="img" aria-label="Per-seat cost rises with every hire while Woxware's cost stays flat">
+				{bills.map(([seat, wox], i) => (
+					<div>
+						<div style={`height:${seat}%;background:${i === 4 ? "linear-gradient(180deg,#FB533C,#5A627A 40%)" : ["#3A4256", "#3A4256", "#4A5268", "#5A627A"][i]};`}></div>
+						<div class="wox" style={`height:${wox}%;`}></div>
+					</div>
+				))}
+			</div>
+			<div class="bill-axis mono"><span>10 people</span><span>25</span><span>50</span><span>100</span><span>200</span></div>
+			<div class="bill-legend">
+				<span><i style="background:#5A627A"></i>Per-seat subscriptions</span>
+				<span><i style="background:var(--lime)"></i>Woxware: hosting + service</span>
+			</div>
+		</figure>
+	</section>
+
+	<!-- 03 BELIEF -->
+	<Divider />
+	<section class="wrap section reveal">
+		<div class="belief">
+			<div class="glow" aria-hidden="true" style="width:600px;height:600px;left:-200px;top:-260px;background:radial-gradient(circle,rgba(251,83,60,.10),transparent 65%);"></div>
+			<div class="stack" style="position:relative;gap:24px;padding:clamp(32px,5vw,64px);justify-content:center;">
+				<span class="label signal">// 03 — what we believe</span>
+				<h2 class="h2" style="font-size:clamp(38px,5vw,64px);line-height:1;letter-spacing:-.04em;">Open source will outlast them all.</h2>
+				<p class="body">Linux runs the internet. Android runs most of the world's phones. Business software is next. The system a company runs on should be open, inspectable — and its own.</p>
+				<div class="terminal" aria-hidden="true">
+					<div class="terminal-bar"><span style="background:#FB533C"></span><span style="background:#BBB5FA"></span><span style="background:#ADF15B"></span></div>
+					<div style="padding:14px 18px;">
+						<div><span style="color:rgba(255,255,255,.45)">closed&gt;</span> <span style="color:rgba(255,255,255,.75)">who owns this system?</span></div>
+						<div style="color:#FB533C">→ the vendor. you rent it.</div>
+						<div style="margin-top:6px"><span style="color:rgba(255,255,255,.45)">open&gt;</span> <span style="color:rgba(255,255,255,.75)">who owns this system?</span></div>
+						<div style="color:#ADF15B">→ you do. code, data, roadmap.<span class="caret">▌</span></div>
+					</div>
+				</div>
+			</div>
+			<div class="belief-photo">
+				<img src="/media/tower.jpg" alt="Modern glass office tower at twilight" loading="lazy" />
+				<div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(90deg,#0E1220 0%,rgba(14,18,32,.2) 45%,rgba(14,18,32,.1));"></div>
+				<div class="glass-note"><span class="dot pulse" style="width:10px;height:10px;flex:none;"></span>Not a SaaS. An enterprise-grade system, open source, implemented for you.</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 04 STORY -->
+	<Divider />
+	<section id="story" class="wrap reveal" style="padding-top:120px;padding-bottom:40px;">
+		<div class="stack" style="gap:20px;">
+			<span class="label">// 04 — how companies grow</span>
+			<h2 class="h2" style="max-width:860px;font-size:clamp(34px,4.4vw,58px);line-height:1.03;letter-spacing:-.04em;">People. Process. Scale. We build the system for every stage.</h2>
+			<div class="mono" aria-hidden="true" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;margin-top:8px;">
+				<span style="padding:6px 12px;border:1px solid rgba(255,255,255,.14);border-radius:999px;color:rgba(255,255,255,.8);">people</span>
+				<span style="color:rgba(255,255,255,.35)">——→</span>
+				<span style="padding:6px 12px;border:1px solid rgba(187,181,250,.4);border-radius:999px;color:#BBB5FA;">process</span>
+				<span style="color:rgba(255,255,255,.35)">——→</span>
+				<span style="padding:6px 12px;border:1px solid rgba(173,241,91,.45);border-radius:999px;color:#ADF15B;">scale</span>
+			</div>
+		</div>
+	</section>
+	<section class="wrap" style="padding-top:32px;padding-bottom:120px;">
+		<div class="jgrid jgrid-2">
+			<article class="cell" style="padding:36px;gap:22px;">
+				<div class="stack" style="gap:12px;">
+					<span class="label muted">chapter 01 — people</span>
+					<h3 class="h3" style="font-size:clamp(24px,2.4vw,30px);letter-spacing:-.03em;">Every company starts with people.</h3>
+					<p class="small" style="font-size:16px;line-height:1.7;">Four or five people can run a business on WhatsApp, spreadsheets and memory. It works — until it doesn't. Past ten people, knowledge gets stuck in heads and every request needs a chase.</p>
+				</div>
+				<div class="chat" aria-hidden="true">
+					<div class="in">Who approved the discount for this client?</div>
+					<div class="out">Check with Ahmed, I think he said yes on a call</div>
+					<div class="in">Which version of the quotation went out?</div>
+					<div class="mono" style="align-self:flex-end;font-size:12px;color:#FB533C;">final_v3_FINAL.xlsx</div>
+				</div>
+			</article>
+			<article class="cell" style="padding:36px;gap:22px;">
+				<div class="stack" style="gap:12px;">
+					<span class="label">chapter 03 — scale</span>
+					<h3 class="h3" style="font-size:clamp(24px,2.4vw,30px);letter-spacing:-.03em;">Systems first. Then AI on top.</h3>
+					<p class="small" style="font-size:16px;line-height:1.7;">Once your processes run as a system, we optimise them — automation, AI agents and reporting that let the company grow without growing the chaos.</p>
+				</div>
+				<div class="autos mono" aria-hidden="true">
+					<div class="autos-head"><span>automations</span><span>status</span></div>
+					{["Quotation → branded PDF → client", "Overdue invoice → reminder", "AI agent: summarise new leads"].map((t) => (
+						<div class="auto"><span>{t}</span><span style="color:#ADF15B;display:inline-flex;gap:6px;"><span class="blink">●</span>running</span></div>
+					))}
+					<div class="auto planned"><span>+ your next workflow</span><span style="color:rgba(255,255,255,.5)">planned</span></div>
+				</div>
+			</article>
+			<article class="bill-flow" style="grid-column:1/-1;">
+				<div class="flow-grid" aria-hidden="true"></div>
+				<div class="head-row" style="position:relative;">
+					<div class="stack" style="gap:14px;">
+						<span class="label lavender">chapter 02 — process</span>
+						<h3 style="margin:0;font-weight:600;font-size:clamp(30px,3.6vw,48px);line-height:1.04;letter-spacing:-.04em;">A company is a democracy. Every change is a bill.</h3>
+					</div>
+					<p class="small" style="font-size:17px;line-height:1.7;color:rgba(255,255,255,.72);">A finance manager proposes a change. It goes for approval, then someone builds it and rolls it out. In most companies this happens in emails and corridors. We turn it into a system — every request, approval and rollout visible, tracked and repeatable.</p>
+				</div>
+				<div class="stack" style="position:relative;gap:20px;">
+					<div class="mono req"><span style="color:#ADF15B">REQ-0142</span><span>New credit-limit rule for key accounts</span></div>
+					<div class="track" aria-hidden="true"><div class="track-fill"></div><div class="track-dot travel"></div></div>
+					<ol class="req-steps">
+						<li><span class="mono">01 proposed</span><strong>Finance raises it</strong><span>A structured request, not an email.</span></li>
+						<li><span class="mono">02 reviewed</span><strong>Stakeholders weigh in</strong><span>Comments live with the request.</span></li>
+						<li><span class="mono">03 approved</span><strong>Management signs off</strong><span>Who approved, and when, on record.</span></li>
+						<li><span class="mono">04 built</span><strong>The change is made</strong><span>Configured in the system you own.</span></li>
+						<li class="live"><span class="mono">05 live <span class="blink">●</span></span><strong>Everyone follows the new rule</strong><span>Automatically, every time.</span></li>
+					</ol>
+				</div>
+			</article>
+		</div>
+	</section>
+
+	<!-- 05 SUITE -->
+	<section id="suite" class="band" style="padding:120px 0;">
+		<div class="glow" aria-hidden="true" style="left:50%;top:-300px;width:1100px;height:600px;transform:translateX(-50%);border-radius:0;background:radial-gradient(ellipse,rgba(173,241,91,.09),transparent 65%);"></div>
+		<div class="wrap stack-lg" style="position:relative;">
+			<div class="head-row reveal">
+				<div class="stack" style="gap:16px;">
+					<span class="label">// 05 — the platform</span>
+					<h2 class="h2">Everything your company runs on. One open platform.</h2>
+				</div>
+				<p class="body" style="font-size:17px;">Like our Octobot: one system with many arms, reaching into every team, tool and process. An alternative to Microsoft 365, Google Workspace, Slack and Salesforce — under one brand, on one system, with every module shaped to your processes.</p>
+			</div>
+			<div class="jgrid jgrid-5">
+				{modules.map(([title, text, icon]) => (
+					<article class="cell" style="padding:28px 24px;">
+						<span class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ADF15B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon}></path></svg></span>
+						<h3 style="margin:0;font-weight:600;font-size:17px;">{title}</h3>
+						<p class="small" style="font-size:14px;line-height:1.55;">{text}</p>
+					</article>
+				))}
+				<article class="cell lit" style="padding:28px 24px;">
+					<span class="icon-box solid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0E17" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path></svg></span>
+					<h3 style="margin:0;font-weight:600;font-size:17px;">Custom Apps</h3>
+					<p class="small" style="font-size:14px;line-height:1.55;color:rgba(255,255,255,.75);">Anything your business needs that doesn't exist yet.</p>
+				</article>
+			</div>
+			<div class="reveal" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:20px;padding-top:8px;">
+				<img src="/media/octobot.svg" alt="" width="60" height="54" style="width:60px;height:auto;" />
+				<p style="margin:0;text-align:center;font-weight:600;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.025em;">Replace six subscriptions with <span class="accent">one system you own.</span></p>
+			</div>
+		</div>
+	</section>
+
+	<!-- 06 COMPARE -->
+	<section id="compare" class="wrap section stack-lg reveal" style="gap:44px;">
+		<div class="stack" style="gap:16px;max-width:760px;">
+			<span class="label">// 06 — why open</span>
+			<h2 class="h2">Not another app. A team that builds your system.</h2>
+		</div>
+		<div class="panel compare-wrap">
+			<table class="compare">
+				<thead>
+					<tr><th scope="col"></th><th scope="col">Microsoft / Salesforce</th><th scope="col">Zoho / Odoo</th><th scope="col" class="wox">Woxware</th></tr>
+				</thead>
+				<tbody>
+					{compare.map(([k, a, b, w]) => (
+						<tr><th scope="row" class="mono">{k}</th><td>{a}</td><td>{b}</td><td class="wox">{w}</td></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<!-- 07 HOW WE WORK -->
+	<Divider />
+	<section class="wrap section stack-lg reveal" style="gap:52px;">
+		<div class="stack" style="gap:16px;max-width:700px;">
+			<span class="label signal">// 07 — how we work</span>
+			<h2 class="h2">Map. Build. Launch. Evolve.</h2>
+		</div>
+		<ol class="jgrid jgrid-4" style="list-style:none;margin:0;padding:0;">
+			{steps.map(([n, t, d], i) => (
+				<li class:list={["cell", { lit: i === 3 }]} style="position:relative;overflow:hidden;">
+					<span class="ghost-num" aria-hidden="true">{n}</span>
+					<span class="label">step {n}{i === 3 ? " — ongoing ↻" : ""}</span>
+					<h3 class="h3" style="font-size:24px;">{t}</h3>
+					<p class="small">{d}</p>
+				</li>
+			))}
+		</ol>
+	</section>
+
+	<!-- 08 PROOF (light) -->
+	<section id="work" class="light">
+		<div class="wrap section stack-lg reveal" style="gap:44px;">
+			<div class="stack" style="gap:16px;max-width:700px;">
+				<span class="label">// 08 — proof</span>
+				<h2 class="h2">From people-run to system-run.</h2>
+			</div>
+			{featured && (
+				<article class="light-card proof-feature">
+					<div class="placeholder-shot" style="background:#0B0E17;">
+						{featured.data.screenshot?.src ? <img src={featured.data.screenshot.src} alt={featured.data.screenshot.alt || featured.data.title} /> : <span>[{featured.data.title} system screenshot]</span>}
+					</div>
+					<div class="stack" style="padding:clamp(28px,4vw,52px);gap:16px;justify-content:center;">
+						<span class="label">case study · {featured.data.sector}</span>
+						<h3 style="margin:0;font-weight:600;font-size:34px;letter-spacing:-.03em;">{featured.data.title}</h3>
+						<p class="muted-dark" style="margin:0;font-size:17px;line-height:1.7;">{featured.data.summary}</p>
+						{featured.data.metrics?.length > 0 && (
+							<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;">
+								{featured.data.metrics.slice(0, 3).map((m: any) => (
+									<div style="border:1px solid #E1E4DC;border-radius:6px;padding:14px;"><div style="font-weight:600;font-size:24px;letter-spacing:-.02em;">{m.value}</div><div class="mono" style="font-size:12px;color:#4A5163;">{m.label}</div></div>
+								))}
+							</div>
+						)}
+						<a href={`/case-studies/${featured.id}`} class="link-arrow" style="color:#0B0E17;">Read the case study <Arrow /></a>
+					</div>
+				</article>
+			)}
+			{others.length > 0 && (
+				<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;">
+					{others.map((s) => (
+						<a href={`/case-studies/${s.id}`} class="light-card" style="padding:28px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#0B0E17;">
+							<span class="label">{s.data.sector}</span>
+							<h3 style="margin:0;font-weight:600;font-size:22px;">{s.data.title}</h3>
+							<p class="muted-dark" style="margin:0;font-size:16px;line-height:1.6;">{s.data.result || s.data.summary}</p>
+						</a>
+					))}
+				</div>
+			)}
+		</div>
+	</section>
+
+	<!-- 09 PRICING -->
+	<section id="pricing" class="wrap section split reveal">
+		<div class="stack">
+			<span class="label">// 09 — pricing</span>
+			<h2 class="h2">Pay for the work, not the headcount.</h2>
+			<p class="body">The software is free and open. You pay for hosting, implementation and support. Adding your 50th employee costs nothing extra.</p>
+			<a href="/pricing" class="link-arrow">How pricing works <Arrow /></a>
+		</div>
+		<div class="panel receipt">
+			<div class="receipt-head mono"><span>line item</span><span>cost</span></div>
+			{[["Software licence", "free · open source", true], ["Per-user fees", "none, ever", true], ["Hosting", "flat monthly", false], ["Implementation & customisation", "per project", false], ["Support & consulting", "ongoing", false]].map(([k, v, lit]) => (
+				<div class="receipt-row"><span style="font-weight:600;">{k}</span><span class="mono" style={`color:${lit ? "var(--lime)" : "rgba(255,255,255,.66)"}`}>{v}</span></div>
+			))}
+		</div>
+	</section>
+
+	<!-- 10 BLOG -->
+	{posts.length > 0 && (
+		<Fragment>
+			<Divider />
+			<section class="wrap section stack-lg reveal" style="gap:40px;">
+				<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;">
+					<div class="stack" style="gap:16px;max-width:640px;">
+						<span class="label lavender">// 10 — the journal</span>
+						<h2 class="h2" style="font-size:clamp(32px,3.8vw,46px);line-height:1.08;">Notes on open source, systems and growing companies.</h2>
+					</div>
+					<a href="/blog" class="link-arrow">All articles <Arrow /></a>
+				</div>
+				<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;">
+					{posts.map((p) => {
+						const t = tileFor(p.data.tone);
+						return (
+							<a href={`/blog/${p.id}`} class="card">
+								<div style={`height:180px;background:${t.bg};display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line-soft);`}>
+									<span class="mono" style={`color:${t.color};font-size:30px;`}>{p.data.tile || "//"}</span>
+								</div>
+								<div style="padding:22px;display:flex;flex-direction:column;gap:10px;">
+									<span class="mono" style={`font-size:12px;color:${t.color};`}>{p.data.terms?.category?.[0]?.label?.toLowerCase() ?? "journal"}</span>
+									<h3 style="margin:0;font-weight:600;font-size:19px;line-height:1.35;">{p.data.title}</h3>
+								</div>
+							</a>
+						);
+					})}
+				</div>
+			</section>
+		</Fragment>
+	)}
+
+	<!-- 11 CTA -->
+	<section id="contact" class="wrap" style="padding-top:112px;padding-bottom:120px;">
+		<div class="home-cta reveal">
+			<div class="hero-grid" aria-hidden="true" style="background-size:48px 48px;mask-image:radial-gradient(ellipse at 20% 50%,#000,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 20% 50%,#000,transparent 70%);"></div>
+			<div class="glow" aria-hidden="true" style="width:800px;height:800px;left:-260px;top:-300px;background:radial-gradient(circle,rgba(173,241,91,.2),rgba(83,185,128,.06) 40%,transparent 65%);"></div>
+			<div class="stack" style="position:relative;">
+				<img src="/media/octobot.svg" alt="" width="92" height="82" style="width:92px;height:auto;margin-bottom:8px;" />
+				<span class="label">// 11 — let's talk</span>
+				<h2 class="h2" style="font-size:clamp(38px,5.2vw,68px);line-height:.98;letter-spacing:-.045em;">Your company, systemised.</h2>
+				<p class="body" style="color:rgba(255,255,255,.72);">Tell us how your business runs today. We'll show you the system it could run on.</p>
+			</div>
+			<form action="/contact" method="get" class="cta-form">
+				<label for="h-name" class="field-label">Full name</label>
+				<input id="h-name" name="name" type="text" placeholder="Your name" class="field" />
+				<label for="h-email" class="field-label">Work email</label>
+				<input id="h-email" name="email" type="email" placeholder="name@company.com" class="field" />
+				<label for="h-size" class="field-label">Team size</label>
+				<select id="h-size" name="size" class="field"><option>10–25 people</option><option>25–50 people</option><option>50–200 people</option><option>200+ people</option></select>
+				<button type="submit" class="btn" style="margin-top:8px;justify-content:center;">Book a systems consultation</button>
+			</form>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.home-hero { padding-top: 84px; }
+	.hero-media { position: absolute; inset: 0; overflow: hidden; }
+	.hero-media > * { position: absolute; inset: 0; }
+	.hero-media video { width: 100%; height: 100%; object-fit: cover; filter: saturate(.8) contrast(1.05); }
+	.home-hero-grid { position: relative; z-index: 2; padding-top: 72px; padding-bottom: 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 48px; align-items: center; }
+	.diagram { margin: 0; position: relative; width: 100%; max-width: 580px; justify-self: center; aspect-ratio: 560 / 520; }
+	.diagram svg { position: absolute; inset: 0; overflow: visible; }
+	.diagram-core { position: absolute; left: 42.5%; top: 43%; width: 15%; height: auto; }
+	.chip { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 6px; background: rgba(14,18,32,.92); border: 1px solid rgba(255,255,255,.14); font-size: 13px; font-weight: 600; white-space: nowrap; transition: border-color .25s ease, background .25s ease; }
+	.chip:hover { border-color: rgba(173,241,91,.6); background: rgba(20,28,30,.95); }
+	.chip span { width: 6px; height: 6px; border-radius: 50%; }
+	.promise-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border: 1px solid var(--line); border-radius: var(--r-md); background: rgba(255,255,255,.02); overflow: hidden; }
+	.promise-strip > div { padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; border-right: 1px solid var(--line); }
+	.promise-strip > div:last-child { border-right: 0; }
+
+	.bill { margin: 0; padding: 30px; display: flex; flex-direction: column; gap: 24px; background: linear-gradient(180deg, #121624, #0E1220); }
+	.bill figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline; font-weight: 600; font-size: 17px; }
+	.bill figcaption .mono { font-weight: 400; font-size: 12px; color: var(--faint); }
+	.bill-bars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: end; height: 240px; border-bottom: 1px solid rgba(255,255,255,.14); background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px); background-size: 100% 60px; }
+	.bill-bars > div { display: flex; gap: 5px; align-items: end; height: 100%; }
+	.bill-bars > div > div { flex: 1; border-radius: 3px 3px 0 0; }
+	.bill-bars .wox { background: var(--lime); box-shadow: 0 0 18px rgba(173,241,91,.35); }
+	.bill-axis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; font-size: 12px; color: var(--faint); text-align: center; }
+	.bill-legend { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; color: rgba(255,255,255,.75); }
+	.bill-legend span { display: inline-flex; align-items: center; gap: 8px; }
+	.bill-legend i { width: 12px; height: 12px; border-radius: 2px; }
+
+	.belief { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+	.belief-photo { position: relative; min-height: 420px; }
+	.belief-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; filter: saturate(.7) brightness(.8); }
+	.glass-note { position: absolute; left: 20px; right: 20px; bottom: 20px; background: rgba(11,14,23,.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.12); border-radius: var(--r-md); padding: 16px 18px; display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 1.5; color: rgba(255,255,255,.9); }
+
+	.chat { margin-top: auto; background: var(--bg); border: 1px solid var(--line-soft); border-radius: var(--r-md); padding: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+	.chat .in { align-self: flex-start; max-width: 82%; background: #1A1F30; border-radius: 12px 12px 12px 3px; padding: 10px 14px; color: rgba(255,255,255,.88); }
+	.chat .out { align-self: flex-end; max-width: 82%; background: rgba(187,181,250,.16); border-radius: 12px 12px 3px 12px; padding: 10px 14px; color: #E5E2FE; }
+	.autos { margin-top: auto; background: var(--bg); border: 1px solid var(--line-soft); border-radius: var(--r-md); padding: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+	.autos-head { display: flex; justify-content: space-between; color: rgba(255,255,255,.45); padding: 0 4px 4px; }
+	.auto { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 6px; background: rgba(255,255,255,.04); }
+	.auto.planned { background: none; border: 1px dashed rgba(173,241,91,.4); }
+
+	.bill-flow { position: relative; overflow: hidden; background: linear-gradient(160deg, #18244F 0%, #0B0E17 65%); padding: clamp(30px, 5vw, 60px); display: flex; flex-direction: column; gap: 44px; }
+	.flow-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 40px 40px; mask-image: linear-gradient(to bottom, #000, transparent); -webkit-mask-image: linear-gradient(to bottom, #000, transparent); }
+	.req { display: inline-flex; align-self: flex-start; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 6px; background: rgba(11,14,23,.6); border: 1px solid rgba(255,255,255,.14); font-size: 13px; color: rgba(255,255,255,.85); }
+	.track { position: relative; height: 2px; background: rgba(255,255,255,.14); margin: 8px 10px; }
+	.track-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #BBB5FA, #ADF15B); opacity: .6; }
+	.track-dot { position: absolute; top: -7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #ADF15B; box-shadow: 0 0 0 5px rgba(173,241,91,.18), 0 0 24px rgba(173,241,91,.8); }
+	.req-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+	.req-steps li { background: rgba(11,14,23,.55); border: 1px solid rgba(255,255,255,.1); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+	.req-steps .mono { font-size: 12px; color: #BBB5FA; }
+	.req-steps strong { font-weight: 600; }
+	.req-steps li > span:last-child { font-size: 14px; color: rgba(255,255,255,.66); }
+	.req-steps .live { background: rgba(173,241,91,.08); border-color: rgba(173,241,91,.45); box-shadow: 0 0 40px -12px rgba(173,241,91,.4); }
+	.req-steps .live .mono { color: #ADF15B; }
+
+	.compare-wrap { overflow-x: auto; border-radius: var(--r-md); }
+	.compare { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 16px; color: #fff; }
+	.compare th, .compare td { padding: 20px 28px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.06); }
+	.compare thead th { padding: 22px 28px; font-weight: 600; color: rgba(255,255,255,.72); border-bottom-color: var(--line); }
+	.compare thead th.wox { color: var(--lime); font-weight: 700; background: rgba(173,241,91,.08); box-shadow: inset 0 2px 0 var(--lime); }
+	.compare tbody th { font-weight: 400; font-size: 14px; color: rgba(255,255,255,.6); width: 22%; }
+	.compare td { color: rgba(255,255,255,.6); }
+	.compare td.wox { color: #fff; font-weight: 600; background: rgba(173,241,91,.05); }
+	.compare tbody tr:last-child > * { border-bottom: 0; }
+	.compare tbody tr:last-child td.wox { color: var(--lime); }
+
+	.proof-feature { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); overflow: hidden; }
+	.receipt { overflow: hidden; font-size: 15px; }
+	.receipt-head { display: flex; justify-content: space-between; padding: 14px 24px; border-bottom: 1px dashed rgba(255,255,255,.12); font-size: 12px; color: rgba(255,255,255,.5); }
+	.receipt-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--line-soft); }
+	.receipt-row:last-child { border-bottom: 0; }
+
+	.home-cta { position: relative; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); border: 1px solid rgba(173,241,91,.22); padding: clamp(36px, 6vw, 80px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 48px; align-items: center; }
+	.cta-form { position: relative; display: flex; flex-direction: column; gap: 12px; background: rgba(11,14,23,.75); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.1); border-radius: var(--r-md); padding: 28px; }
+</style>

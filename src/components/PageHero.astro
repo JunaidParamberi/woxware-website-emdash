@@ -1,0 +1,14 @@
+---
+interface Props { label: string; glow?: "lime" | "lavender"; narrow?: boolean }
+const { label, glow = "lime", narrow = false } = Astro.props;
+---
+<header class="hero">
+	<div class="hero-grid" aria-hidden="true"></div>
+	<div class:list={["glow", glow === "lime" ? "glow-lime" : "glow-lavender"]} aria-hidden="true" style="width:900px;height:900px;right:-240px;top:-380px;"></div>
+	<div class="wrap hero-inner" style={narrow ? "max-width:860px" : undefined}>
+		<slot name="before" />
+		<span class="label signal">{label}</span>
+		<h1 class="h1" style="max-width:1000px;"><slot name="title" /></h1>
+		<slot />
+	</div>
+</header>

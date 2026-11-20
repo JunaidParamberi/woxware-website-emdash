@@ -1,0 +1,97 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Divider from "../components/Divider.astro";
+import Cta from "../components/Cta.astro";
+import Arrow from "../components/Arrow.astro";
+
+const stages = [
+	{ tag: "stage 01 · up to ~10 people", tagColor: "rgba(255,255,255,.6)", title: "People", body: "WhatsApp, spreadsheets and memory hold the business together. It works while everyone sits in the same room.", help: "Set up the foundations — CRM, mail, documents — before the chaos starts.", lit: false },
+	{ tag: "stage 02 · past 10 people", tagColor: "#BBB5FA", title: "Process", body: "Knowledge gets stuck in heads and every request needs a chase. The company needs to run without depending on specific people.", help: "Turn requests, approvals and documents into one system.", lit: false },
+	{ tag: "stage 03 · ready to multiply", tagColor: "#ADF15B", title: "Scale", body: "The system works. Now it needs to do more with less: fewer manual steps, faster decisions, better visibility.", help: "Optimise with automation, AI agents and reporting.", lit: true },
+];
+const industries = [
+	{ title: "Manpower supply", body: "Hundreds of workers, many clients, constant movement.", points: ["Worker records and documents", "Deployments and timesheets", "Client billing from actual hours"], link: "See ManpowerHub", icon: "M9 11.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 20a6 6 0 0 1 12 0M17.5 11.5a2.5 2.5 0 1 0 0-5M16 14.3A5 5 0 0 1 21 19" },
+	{ title: "Construction & contracting", body: "Projects, sites and suppliers that all need to speak as one brand.", points: ["Tenders, quotations and approvals", "Procurement and site requests", "Project cost tracking to handover"], link: "See KAT Group", icon: "M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" },
+	{ title: "E-commerce & retail", body: "Selling online without running a second, disconnected business.", points: ["Storefront connected to stock", "Orders, fulfilment and returns", "Accounting from one source of truth"], link: "See Crystalheal", icon: "M4 7h16l-1.5 12.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5zM8.5 10V6a3.5 3.5 0 0 1 7 0v4" },
+];
+const steps = [
+	["01", "Map", "Workshops with your team to understand how requests, approvals and documents really move today.", "a process map + system plan"],
+	["02", "Build", "We configure and customise the open-source platform around those processes — your fields, your rules, your brand.", "a working system to test"],
+	["03", "Launch", "We migrate your data, train your people and go live — then stay close through the first weeks.", "a team running on it"],
+	["04", "Evolve", "Ongoing support, new workflows, and AI layered on as the business grows.", "a system that grows with you"],
+];
+---
+
+<Base title="Solutions" description="We map your processes first, then build the system around them — for the stage you're at and the one you're heading to.">
+	<PageHero label="// solutions" glow="lavender">
+		<Fragment slot="title">Built around how your company <span class="grad">actually works.</span></Fragment>
+		<p class="lead">We don't hand you a template. We map your processes first, then build the system around them — for the stage you're at and the one you're heading to.</p>
+	</PageHero>
+
+	<Divider />
+	<section class="wrap section stack-lg">
+		<div class="stack" style="gap:16px;max-width:780px;">
+			<span class="label">// 01 — by stage</span>
+			<h2 class="h2">Every company starts with people. The ones that grow move to process.</h2>
+		</div>
+		<div class="jgrid jgrid-3">
+			{stages.map((s) => (
+				<div class:list={["cell", { lit: s.lit }]} style="padding:40px 34px;gap:14px;">
+					<span class="mono" style={`font-size:13px;color:${s.tagColor};`}>{s.tag}</span>
+					<h3 style="margin:0;font-weight:600;font-size:32px;letter-spacing:-.03em;">{s.title}</h3>
+					<p class="small" style="font-size:16px;line-height:1.65;">{s.body}</p>
+					<p style="margin:auto 0 0;padding-top:16px;border-top:1px dashed rgba(255,255,255,.12);font-size:15px;line-height:1.6;font-weight:500;">
+						<span class="label" style="font-size:12px;display:block;margin-bottom:4px;">we help you</span>{s.help}
+					</p>
+				</div>
+			))}
+		</div>
+	</section>
+
+	<section class="band" style="padding:120px 0;">
+		<div class="glow" aria-hidden="true" style="left:50%;top:-320px;width:1100px;height:600px;transform:translateX(-50%);border-radius:0;background:radial-gradient(ellipse,rgba(173,241,91,.08),transparent 65%);"></div>
+		<div class="wrap stack-lg" style="position:relative;">
+			<div class="stack" style="gap:16px;max-width:720px;">
+				<span class="label signal">// 02 — by industry</span>
+				<h2 class="h2">Deep experience where operations are complex.</h2>
+			</div>
+			<div class="jgrid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));">
+				{industries.map((ind) => (
+					<article class="cell" style="padding:36px 32px;gap:16px;">
+						<span class="icon-box" style="width:44px;height:44px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ADF15B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ind.icon}></path></svg></span>
+						<h3 style="margin:0;font-weight:600;font-size:24px;letter-spacing:-.02em;">{ind.title}</h3>
+						<p class="small">{ind.body}</p>
+						<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:15px;color:rgba(255,255,255,.88);">
+							{ind.points.map((p) => <li style="display:flex;gap:10px;align-items:baseline;"><span class="mono" style="font-size:12px;color:#ADF15B;">→</span>{p}</li>)}
+						</ul>
+						<a href="/case-studies" class="link-arrow" style="margin-top:auto;color:var(--lime);">{ind.link} <Arrow /></a>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<section class="wrap section stack-lg">
+		<div class="head-row">
+			<div class="stack" style="gap:16px;">
+				<span class="label">// 03 — how we work</span>
+				<h2 class="h2">Map. Build. Launch. Evolve.</h2>
+			</div>
+			<p class="body">Zoho and the self-service tools hand you a product and wish you luck. We're service-first: the same team stays with you from the first workshop to the hundredth workflow.</p>
+		</div>
+		<ol class="jgrid jgrid-4" style="list-style:none;margin:0;padding:0;">
+			{steps.map(([n, t, d, get]) => (
+				<li class="cell" style="position:relative;overflow:hidden;">
+					<span class="ghost-num" aria-hidden="true">{n}</span>
+					<span class="label">step {n}</span>
+					<h3 class="h3" style="font-size:24px;">{t}</h3>
+					<p class="small">{d}</p>
+					<span class="foot">you get: <span style="color:#fff;">{get}</span></span>
+				</li>
+			))}
+		</ol>
+	</section>
+
+	<Cta title="Not sure which stage you're at?" text="Tell us how your company runs today and we'll map it with you — no obligation." />
+</Base>

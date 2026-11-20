@@ -1,0 +1,89 @@
+---
+interface MenuItem { label: string; url: string; target?: string | null }
+interface Props { menu?: { items: MenuItem[] } | null }
+
+const fallback: MenuItem[] = [
+	{ label: "Platform", url: "/platform" },
+	{ label: "Solutions", url: "/solutions" },
+	{ label: "Pricing", url: "/pricing" },
+	{ label: "Case studies", url: "/case-studies" },
+	{ label: "Blog", url: "/blog" },
+	{ label: "About", url: "/about" },
+];
+const items = (Astro.props.menu?.items?.length ? Astro.props.menu.items : fallback).filter(
+	(i) => i.url !== "/" && i.url !== "/contact",
+);
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isActive = (url: string) => url !== "/" && (path === url || path.startsWith(url + "/"));
+---
+
+<header class="nav">
+	<nav aria-label="Main" class="nav-inner wrap">
+		<a href="/" aria-label="Woxware home" class="nav-logo"><img src="/media/logo.svg" alt="Woxware" width="192" height="30" /></a>
+		<details class="nav-menu">
+			<summary aria-label="Open menu">
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+			</summary>
+			<div class="nav-links">
+				{
+					items.map((item) => (
+						<a
+							href={item.url}
+							target={item.target ?? undefined}
+							aria-current={isActive(item.url) ? "page" : undefined}
+							class:list={["nav-link", { active: isActive(item.url) }]}
+						>
+							{item.label}
+						</a>
+					))
+				}
+				<a href="/contact" class="nav-cta">Book a consultation</a>
+			</div>
+		</details>
+	</nav>
+</header>
+
+<style>
+	.nav {
+		position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+		background: rgba(11, 14, 23, 0.6);
+		backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+	}
+	.nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; min-height: 84px; }
+	.nav-logo { display: flex; align-items: center; min-height: 44px; }
+	.nav-logo img { height: 30px; width: auto; }
+	.nav-menu summary { display: none; list-style: none; cursor: pointer; color: #fff; padding: 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 6px; }
+	.nav-menu summary::-webkit-details-marker { display: none; }
+	.nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; font-size: 15px; font-weight: 500; }
+	.nav-link { color: rgba(255, 255, 255, 0.75); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; transition: color .2s ease; }
+	.nav-link:hover { color: #fff; }
+	.nav-link.active { color: var(--lime); }
+	.nav-cta { margin-left: 6px; background: var(--lime); color: var(--bg); text-decoration: none; padding: 0 18px; border-radius: 6px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; transition: background .2s ease, box-shadow .2s ease; }
+	.nav-cta:hover { background: var(--lime-hover); color: var(--bg); box-shadow: 0 0 24px -4px rgba(173, 241, 91, 0.55); }
+
+	/* Desktop: details is always "open" visually */
+	@media (min-width: 961px) {
+		.nav-menu > .nav-links { display: flex !important; }
+	}
+	@media (max-width: 960px) {
+		.nav-menu summary { display: flex; }
+		.nav-menu { position: static; }
+		.nav-menu:not([open]) > .nav-links { display: none; }
+		.nav-menu[open] > .nav-links {
+			position: absolute; left: 0; right: 0; top: 84px; flex-direction: column; align-items: stretch; gap: 0;
+			background: #0b0e17; border-bottom: 1px solid rgba(255,255,255,.08); padding: 8px 24px 24px;
+		}
+		.nav-link { border-bottom: 1px solid rgba(255,255,255,.06); }
+		.nav-cta { margin: 16px 0 0; justify-content: center; }
+	}
+</style>
+
+<script>
+	// Desktop: keep the <details> open so links show; mobile: closed until tapped.
+	const menu = document.querySelector<HTMLDetailsElement>(".nav-menu");
+	const mq = window.matchMedia("(min-width: 961px)");
+	const sync = () => { if (menu) menu.open = mq.matches; };
+	sync();
+	mq.addEventListener("change", sync);
+</script>

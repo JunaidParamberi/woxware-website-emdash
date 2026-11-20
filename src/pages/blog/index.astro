@@ -1,0 +1,115 @@
+---
+import { getEmDashCollection, getTaxonomyTerms } from "emdash";
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import Divider from "../../components/Divider.astro";
+import Arrow from "../../components/Arrow.astro";
+import { tileFor } from "../../utils/tiles";
+
+const active = Astro.url.searchParams.get("category") || "all";
+const cursor = Astro.url.searchParams.get("cursor") || undefined;
+
+const [result, terms] = await Promise.all([
+	getEmDashCollection("posts", {
+		orderBy: { published_at: "desc" },
+		limit: 24,
+		cursor,
+		...(active !== "all" ? { where: { category: active } } : {}),
+	}),
+	getTaxonomyTerms("category"),
+]);
+const { entries: posts, cacheHint, nextCursor } = result;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const showFeatured = active === "all" && !cursor && posts.length > 0;
+const featured = showFeatured ? posts[0] : null;
+const grid = showFeatured ? posts.slice(1) : posts;
+const cats = [{ slug: "all", label: "all" }, ...(terms ?? []).map((t: any) => ({ slug: t.slug, label: t.label.toLowerCase() }))];
+const catOf = (p: any) => p.data.terms?.category?.[0]?.label?.toLowerCase() ?? "journal";
+---
+
+<Base title="Blog" description="Notes on open source, systems and growing companies.">
+	<PageHero label="// the journal" glow="lavender">
+		<Fragment slot="title">Notes on open source, systems and <span class="grad">growing companies.</span></Fragment>
+	</PageHero>
+	<Divider />
+
+	{featured && (
+		<section class="wrap" style="padding-top:80px;padding-bottom:40px;">
+			<a href={`/blog/${featured.id}`} class="card featured">
+				<div class="feat-tile">
+					<div class="glow" aria-hidden="true" style="width:480px;height:480px;background:radial-gradient(circle,rgba(173,241,91,.16),transparent 62%);"></div>
+					{featured.data.featured_image?.src
+						? <img src={featured.data.featured_image.src} alt={featured.data.featured_image.alt || ""} />
+						: <span class="mono" style="position:relative;color:#ADF15B;font-size:clamp(56px,7vw,104px);">{featured.data.tile || "//"}</span>}
+				</div>
+				<div class="stack" style="padding:clamp(28px,4vw,52px);gap:16px;justify-content:center;">
+					<span class="label">featured · {catOf(featured)}</span>
+					<h2 style="margin:0;font-weight:600;font-size:clamp(28px,3vw,40px);line-height:1.12;letter-spacing:-.035em;">{featured.data.title}</h2>
+					{featured.data.excerpt && <p class="small" style="font-size:17px;line-height:1.65;">{featured.data.excerpt}</p>}
+					<span style="font-weight:600;color:#ADF15B;display:inline-flex;align-items:center;gap:8px;">Read the article <Arrow /></span>
+				</div>
+			</a>
+		</section>
+	)}
+
+	<section class="wrap stack" style="padding-top:40px;padding-bottom:120px;gap:28px;">
+		<nav aria-label="Filter articles by topic" class="filters">
+			{cats.map((c) => (
+				<a href={c.slug === "all" ? "/blog" : `/blog?category=${encodeURIComponent(c.slug)}`} aria-current={c.slug === active ? "page" : undefined} class:list={["filter", { on: c.slug === active }]}>{c.label}</a>
+			))}
+		</nav>
+		{grid.length === 0 && !featured && <p class="body">No articles in this topic yet.</p>}
+		<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;">
+			{grid.map((p) => {
+				const t = tileFor(p.data.tone);
+				return (
+					<a href={`/blog/${p.id}`} class="card">
+						<div style={`height:170px;background:${t.bg};display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line-soft);overflow:hidden;`}>
+							{p.data.featured_image?.src
+								? <img src={p.data.featured_image.src} alt={p.data.featured_image.alt || ""} style="width:100%;height:100%;object-fit:cover;" />
+								: <span class="mono" style={`color:${t.color};font-size:30px;`}>{p.data.tile || "//"}</span>}
+						</div>
+						<div class="stack" style="padding:24px;gap:10px;flex:1;">
+							<span class="mono" style={`font-size:12px;color:${t.color};`}>{catOf(p)}</span>
+							<h3 style="margin:0;font-weight:600;font-size:19px;line-height:1.35;">{p.data.title}</h3>
+							{p.data.excerpt && <p class="small" style="font-size:15px;color:rgba(255,255,255,.62);">{p.data.excerpt}</p>}
+						</div>
+					</a>
+				);
+			})}
+		</div>
+		{nextCursor && (
+			<a href={`/blog?${active !== "all" ? `category=${encodeURIComponent(active)}&` : ""}cursor=${encodeURIComponent(nextCursor)}`} class="btn-ghost" style="align-self:center;">Older articles</a>
+		)}
+	</section>
+
+	<section class="wrap" style="padding-bottom:120px;">
+		<div class="cta" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:32px;">
+			<div style="display:flex;align-items:center;gap:24px;">
+				<img src="/media/octobot.svg" alt="" width="80" height="71" style="width:80px;height:auto;flex:none;" />
+				<div class="stack" style="gap:8px;">
+					<h2 style="font-size:clamp(26px,3vw,36px);">Get the journal in your inbox.</h2>
+					<p class="small" style="font-size:16px;color:rgba(255,255,255,.7);">New articles on running a company on systems you own.</p>
+				</div>
+			</div>
+			<form action="/contact" method="get" class="stack" style="gap:8px;">
+				<label for="blog-news" class="field-label">Work email</label>
+				<div style="display:flex;flex-wrap:wrap;gap:10px;">
+					<input id="blog-news" name="email" type="email" placeholder="name@company.com" class="field" style="flex:1 1 220px;width:auto;min-height:52px;" />
+					<button type="submit" class="btn">Subscribe</button>
+				</div>
+			</form>
+		</div>
+	</section>
+</Base>
+
+<style>
+	.featured { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+	.feat-tile { position: relative; min-height: 360px; background: var(--bg); background-image: radial-gradient(rgba(173,241,91,.22) 1.2px, transparent 1.6px); background-size: 16px 16px; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--line-soft); overflow: hidden; }
+	.feat-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+	.filters { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,.07); }
+	.filter { min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.7); font-family: var(--font-mono); font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; transition: border-color .2s ease, color .2s ease; }
+	.filter:hover { border-color: rgba(255,255,255,.4); color: #fff; }
+	.filter.on { border-color: var(--lime); background: rgba(173,241,91,.1); color: var(--lime); }
+</style>

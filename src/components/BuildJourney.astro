@@ -1,0 +1,230 @@
+---
+// Scroll-driven story of a Woxware project: scattered chats, files and paper
+// get mapped, then moved into the client's own system, which goes live and grows.
+const phases = [
+	["Today", "Work lives in chats, spreadsheets and people's heads. Nobody sees the whole picture."],
+	["Map", "We sit with your team and map how work really moves: who asks, who approves, what gets sent."],
+	["Build and migrate", "We set up the open-source system around those processes and move your existing data into it."],
+	["Launch", "We train your people and go live, on a server you own, under your own domain."],
+	["Evolve", "Then we keep improving it with you: new workflows, automation and AI as you grow."],
+];
+const modules = ["CRM & clients", "Quotes & invoices", "HR & payroll", "Projects", "Approvals", "Documents"];
+// [module, messy form, organised form, chaos x%, chaos y%, rotation]
+const items: [number, string, string, number, number, number][] = [
+	[0, "Lead from an Instagram DM, call back?", "Lead · Al Noor · new", 4, 6, -5],
+	[0, "Client numbers are on Ahmed's phone", "312 clients, one list", 52, 70, 4],
+	[1, "final_v3_FINAL (2).xlsx", "QT-0318 · sent", 58, 8, 6],
+	[1, "Invoice overdue 41 days??", "INV-0982 · reminded", 10, 46, -3],
+	[2, "Leave form, on paper", "Leave · Sara · OK", 70, 40, -7],
+	[2, "salary_sheet_march.xlsx", "Payroll · March", 30, 84, 3],
+	[3, "Site photos in the WhatsApp group", "Marina tower · 64%", 34, 30, 2],
+	[3, "Who is on the Jumeirah job?", "Jumeirah · 4 people", 2, 74, 5],
+	[4, "Who approved the discount for Al Noor?", "Discount · approved", 40, 52, -4],
+	[4, "Need a new supplier, call me", "New supplier · review", 66, 86, -2],
+	[5, "Contract is somewhere in my email", "Contracts · 48 files", 26, 14, 7],
+	[5, "price_list_old_NEW.pdf", "Price list · current", 64, 22, -6],
+];
+const autos = [
+	["Quote approved", "invoice sent"],
+	["Invoice overdue", "reminder sent"],
+	["New lead", "AI summary to sales"],
+];
+---
+
+<section class="bj" data-bj aria-labelledby="bj-title">
+	<div class="bj-sticky">
+		<div class="wrap bj-grid">
+			<div class="bj-text">
+				<h2 id="bj-title" class="h2">How your company moves onto its own system</h2>
+				<ol class="bj-phases">
+					{phases.map(([t, d], i) => (
+						<li data-phase={i} class:list={[{ on: i === 0 }]}>
+							<strong>{t}</strong>
+							<p>{d}</p>
+						</li>
+					))}
+				</ol>
+			</div>
+
+			<div class="bj-stage" aria-hidden="true">
+				<div class="bj-bar">
+					<span class="bj-dots"><i></i><i></i><i></i></span>
+					<span class="bj-addr">system.yourcompany.com</span>
+					<span class="bj-live"><i></i>Live on your server</span>
+				</div>
+				<div class="bj-canvas" data-canvas>
+					{modules.map((m, i) => (
+						<div class="bj-mod" data-mod={i}><span>{m}</span></div>
+					))}
+					{items.map(([mod, messy, clean, x, y, r]) => (
+						<div class="bj-item" data-item data-mod={mod} data-x={x} data-y={y} data-r={r}>
+							<div class="bj-jit">
+								<span class="messy">{messy}</span>
+								<span class="clean">{clean}</span>
+							</div>
+						</div>
+					))}
+					<div class="bj-autos">
+						{autos.map(([a, b]) => (
+							<div class="bj-auto"><span>{a}</span><svg width="22" height="10" viewBox="0 0 22 10"><path d="M1 5h18" stroke="currentColor" stroke-width="1.6"></path><path d="M15 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg><span>{b}</span></div>
+						))}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+	const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+	const range = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+
+	document.querySelectorAll<HTMLElement>("[data-bj]").forEach((root) => {
+		const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const phases = [...root.querySelectorAll<HTMLElement>("[data-phase]")];
+		const mods = [...root.querySelectorAll<HTMLElement>(".bj-mod")];
+		const items = [...root.querySelectorAll<HTMLElement>("[data-item]")];
+		const mobile = matchMedia("(max-width: 860px)");
+
+		// module slots in % of the canvas
+		function slot(mod: number) {
+			const cols = mobile.matches ? 2 : 3;
+			const rows = Math.ceil(6 / cols);
+			const gap = 2.5;
+			const w = (100 - gap * (cols + 1)) / cols;
+			const h = (78 - gap * (rows + 1)) / rows;
+			const c = mod % cols, r = Math.floor(mod / cols);
+			return { x: gap + c * (w + gap), y: gap + r * (h + gap), w, h };
+		}
+		function layoutMods() {
+			mods.forEach((m, i) => {
+				const s = slot(i);
+				Object.assign(m.style, { left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%` });
+			});
+		}
+
+		const seen: Record<number, number> = {};
+		const targets = items.map((el) => {
+			const mod = Number(el.dataset.mod);
+			const k = (seen[mod] = (seen[mod] ?? -1) + 1);
+			return { el, mod, k, x: Number(el.dataset.x), y: Number(el.dataset.y), r: Number(el.dataset.r) };
+		});
+
+		function render(p: number) {
+			const active = p < 0.14 ? 0 : p < 0.32 ? 1 : p < 0.7 ? 2 : p < 0.85 ? 3 : 4;
+			phases.forEach((el, i) => el.classList.toggle("on", i === active));
+			root.style.setProperty("--map", String(range(p, 0.14, 0.3)));
+			root.classList.toggle("is-built", p > 0.62);
+			root.classList.toggle("is-live", p > 0.72);
+			root.classList.toggle("is-evolve", p > 0.86);
+
+			targets.forEach(({ el, mod, k, x, y, r }, i) => {
+				const s = slot(mod);
+				const tx = s.x + 3;
+				const ty = s.y + (mobile.matches ? 8 : 11) + k * (mobile.matches ? 8 : 10);
+				const start = 0.32 + (i / targets.length) * 0.26;
+				const t = ease(range(p, start, start + 0.12));
+				el.style.left = `${x + (tx - x) * t}%`;
+				el.style.top = `${y + (ty - y) * t}%`;
+				el.style.width = t > 0 ? `${s.w - 6}%` : "";
+				el.style.transform = `rotate(${r * (1 - t)}deg)`;
+				el.classList.toggle("placed", t > 0.55);
+			});
+		}
+
+		let ticking = false;
+		function update() {
+			ticking = false;
+			const r = root.getBoundingClientRect();
+			const total = root.offsetHeight - innerHeight;
+			render(reduce ? 1 : clamp(-r.top / total));
+		}
+		const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+
+		layoutMods();
+		update();
+		addEventListener("scroll", req, { passive: true });
+		addEventListener("resize", () => { layoutMods(); req(); });
+	});
+</script>
+
+<style>
+	.bj { position: relative; height: 420vh; }
+	.bj-sticky { position: sticky; top: 64px; height: calc(100vh - 64px); min-height: 560px; display: flex; align-items: center; overflow: hidden; }
+	.bj-grid { width: 100%; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
+
+	.bj-text { display: flex; flex-direction: column; gap: 32px; }
+	.bj-text .h2 { font-size: clamp(30px, 3.4vw, 48px); }
+	.bj-phases { list-style: none; margin: 0; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 4px; border-left: 1px solid var(--line); }
+	.bj-phases li { position: relative; padding: 10px 0; color: rgba(255,255,255,.4); transition: color .3s ease; }
+	.bj-phases li::before { content: ""; position: absolute; left: -27px; top: 16px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 1px solid rgba(255,255,255,.3); transition: background .3s ease, border-color .3s ease; }
+	.bj-phases strong { font-weight: 600; font-size: 19px; letter-spacing: -0.02em; }
+	.bj-phases p { margin: 0; max-height: 0; overflow: hidden; opacity: 0; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.7); transition: max-height .4s ease, opacity .3s ease, margin .3s ease; }
+	.bj-phases li.on { color: #fff; }
+	.bj-phases li.on::before { background: var(--lime); border-color: var(--lime); box-shadow: 0 0 0 4px rgba(173,241,91,.18); }
+	.bj-phases li.on p { max-height: 120px; opacity: 1; margin-top: 6px; }
+
+	.bj-stage { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: var(--surface); overflow: hidden; transition: border-color .5s ease, box-shadow .5s ease; }
+	.is-live .bj-stage { border-color: rgba(173,241,91,.55); box-shadow: 0 30px 100px -30px rgba(173,241,91,.35); }
+	.bj-bar { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+	.bj-dots { display: flex; gap: 6px; }
+	.bj-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.18); }
+	.bj-addr { font-family: var(--font-mono); font-size: 12px; color: rgba(255,255,255,.3); transition: color .4s ease; }
+	.is-live .bj-addr { color: rgba(255,255,255,.75); }
+	.bj-live { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(173,241,91,.12); color: var(--lime); font-weight: 600; font-size: 12px; opacity: 0; transform: translateY(-4px); transition: opacity .4s ease, transform .4s ease; }
+	.bj-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); animation: wxPulse 2s ease-in-out infinite; }
+	.is-live .bj-live { opacity: 1; transform: none; }
+
+	.bj-canvas { position: relative; aspect-ratio: 16 / 11; background-image: radial-gradient(circle, rgba(255,255,255,.07) 1px, transparent 1.3px); background-size: 18px 18px; }
+
+	.bj-mod { position: absolute; border-radius: 8px; border: 1px dashed rgba(173,241,91,.5); opacity: var(--map, 0); transform: scale(calc(.94 + var(--map, 0) * .06)); transition: background .5s ease, border-color .5s ease; }
+	.bj-mod span { position: absolute; left: 12px; top: 10px; font-weight: 600; font-size: 13px; color: rgba(255,255,255,.85); }
+	.is-built .bj-mod { border-style: solid; border-color: rgba(255,255,255,.12); background: rgba(11,14,23,.75); }
+	.is-built .bj-mod span { color: var(--lime); }
+
+	.bj-item { position: absolute; z-index: 2; max-width: 46%; will-change: left, top, transform; }
+	.bj-jit { position: relative; padding: 8px 11px; border-radius: 6px; font-size: 13px; line-height: 1.35; background: #1a2033; border: 1px dashed rgba(251,83,60,.35); color: rgba(255,255,255,.8); animation: bjDrift 4s ease-in-out infinite alternate; transition: background .4s ease, border-color .4s ease; }
+	.bj-item:nth-child(3n) .bj-jit { animation-duration: 5.5s; }
+	.bj-item:nth-child(4n) .bj-jit { animation-duration: 3.2s; }
+	.bj-jit .clean { position: absolute; inset: 8px 11px; opacity: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .35s ease; }
+	.bj-jit .messy { transition: opacity .25s ease; }
+	.bj-item.placed .bj-jit { animation: none; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+	.bj-item.placed .messy { opacity: 0; display: block; height: 1.35em; overflow: hidden; }
+	.bj-item.placed .clean { opacity: 1; }
+	@keyframes bjDrift { from { translate: 0 0; } to { translate: 6px -8px; } }
+
+	.bj-autos { position: absolute; z-index: 3; left: 50%; bottom: 3%; transform: translateX(-50%); display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 94%; pointer-events: none; }
+	.bj-auto { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: var(--lime); color: var(--bg); font-weight: 600; font-size: 12px; opacity: 0; transform: translateY(12px) scale(.96); transition: opacity .4s ease, transform .4s cubic-bezier(.3,.7,.2,1.3); }
+	.bj-auto:nth-child(2) { transition-delay: .12s; }
+	.bj-auto:nth-child(3) { transition-delay: .24s; }
+	.is-evolve .bj-auto { opacity: 1; transform: none; }
+
+	@media (max-width: 860px) {
+		.bj { height: 480vh; }
+		.bj-sticky { align-items: flex-start; padding-top: 20px; }
+		.bj-grid { grid-template-columns: 1fr; gap: 18px; }
+		.bj-text { gap: 14px; }
+		.bj-text .h2 { font-size: 26px; }
+		.bj-phases { padding-left: 18px; }
+		.bj-phases li { display: none; padding: 0; }
+		.bj-phases li.on { display: block; }
+		.bj-phases li::before { left: -23px; top: 7px; }
+		.bj-phases p { font-size: 14px; }
+		.bj-canvas { aspect-ratio: 4 / 5; }
+		.bj-jit { font-size: 11px; padding: 6px 8px; }
+		.bj-jit .clean { inset: 6px 8px; }
+		.bj-mod span { font-size: 11px; left: 8px; top: 7px; }
+		.bj-auto { font-size: 11px; padding: 6px 10px; }
+		.bj-auto:nth-child(3) { display: none; }
+		.bj-addr { display: none; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.bj { height: auto; }
+		.bj-sticky { position: static; height: auto; padding: 120px 0; }
+		.bj-phases li { color: #fff; }
+		.bj-phases p { max-height: none; opacity: 1; margin-top: 6px; }
+		.bj-phases li.on::before, .bj-phases li::before { background: var(--lime); }
+		.bj-jit, .bj-live i { animation: none; }
+	}
+</style>

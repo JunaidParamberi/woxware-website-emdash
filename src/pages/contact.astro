@@ -83,8 +83,8 @@ const sizes = ["Under 10 people", "10–25 people", "25–50 people", "50–200 
 			</div>
 			<div class="table">
 				<div class="th mono">// reach us directly</div>
-				<div class="tr kv"><span class="mono">email</span>{company.email ? <a href={`mailto:${company.email}`}>{company.email}</a> : <strong>[Email address]</strong>}</div>
-				<div class="tr kv"><span class="mono">phone / whatsapp</span>{company.phone ? <a href={company.whatsapp || `tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a> : <strong>[Phone number]</strong>}</div>
+				{company.email && <div class="tr kv"><span class="mono">email</span><a href={`mailto:${company.email}`}>{company.email}</a></div>}
+				{company.phone && <div class="tr kv"><span class="mono">phone / whatsapp</span><a href={company.whatsapp || `tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a></div>}
 				<div class="tr kv"><span class="mono">location</span><strong style="display:inline-flex;align-items:center;gap:8px;"><span class="dot" style="width:7px;height:7px;"></span>{company.location}</strong></div>
 			</div>
 			<div class="note" aria-hidden="true">

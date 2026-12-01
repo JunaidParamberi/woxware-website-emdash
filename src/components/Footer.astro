@@ -18,23 +18,23 @@ const year = new Date().getFullYear();
 			</form>
 		</div>
 		<div class="footer-col">
-			<span class="label">// platform</span>
+			<span class="label">Platform</span>
 			<a href="/platform">Modules</a>
 			<a href="/solutions">Solutions</a>
 			<a href="/pricing">Pricing</a>
 		</div>
 		<div class="footer-col">
-			<span class="label">// company</span>
+			<span class="label">Company</span>
 			<a href="/about">About</a>
 			<a href="/case-studies">Case studies</a>
 			<a href="/blog">Blog</a>
 			<a href="/contact">Contact</a>
 		</div>
 		<div class="footer-col">
-			<span class="label">// get in touch</span>
+			<span class="label">Get in touch</span>
 			<a href="https://woxware.io">woxware.io</a>
-			{company.email ? <a href={`mailto:${company.email}`}>{company.email}</a> : <span>[Email address]</span>}
-			{company.phone ? <a href={`tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a> : <span>[Phone / WhatsApp]</span>}
+			{company.email && <a href={`mailto:${company.email}`}>{company.email}</a>}
+			{company.phone && <a href={`tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a>}
 		</div>
 	</div>
 	<div class="wrap footer-mark" aria-hidden="true">woxware</div>

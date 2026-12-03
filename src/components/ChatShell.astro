@@ -1,0 +1,41 @@
+---
+/**
+ * Markup shell for the chat assistant; `src/chat/render.ts` fills it in.
+ * Used by ChatPanel (contact page) and ChatWidget (floating bubble).
+ */
+import "../chat/chat.css";
+
+interface Props {
+	variant: "page" | "widget";
+	replyTime: string;
+	id: string;
+}
+const { variant, replyTime, id } = Astro.props;
+---
+
+<section class={`wx-chat wx-chat--${variant}`} data-chat data-variant={variant} data-reply-time={replyTime} aria-label="Chat with the Woxware assistant" id={id}>
+	<header class="wx-head">
+		<div class="wx-avatar"><img src="/media/octobot.svg" alt="" width="28" height="25" /></div>
+		<div class="wx-id">
+			<strong>Woxware assistant</strong>
+			<span class="wx-status"><span class="wx-dot"></span>online · <span data-chat-count>0</span>/7 answered</span>
+		</div>
+		<slot name="actions" />
+	</header>
+	{variant === "widget" && <div class="wx-progress" aria-hidden="true"><span data-chat-bar></span></div>}
+	<div class="wx-scroll" data-chat-scroll>
+		<div class="wx-log" role="log" aria-live="polite" data-chat-log></div>
+	</div>
+	<div class="wx-foot">
+		<div class="wx-chips" data-chat-chips></div>
+		<form class="wx-compose" data-chat-compose novalidate>
+			<label class="wx-sr" for={`${id}-input`}>Your message</label>
+			<input id={`${id}-input`} data-chat-input autocomplete="off" enterkeyhint="send" maxlength="2000" />
+			<button type="submit" class="wx-send" aria-label="Send message">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+			</button>
+		</form>
+		<div class="wx-hp" aria-hidden="true"><label>Website <input data-chat-hp tabindex="-1" autocomplete="off" /></label></div>
+		{variant === "page" ? <p class="wx-note">Guided assistant · your answers go straight to our team, nowhere else.</p> : <slot name="footer" />}
+	</div>
+</section>

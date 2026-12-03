@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import Divider from "../components/Divider.astro";
+import ChatShell from "../components/ChatShell.astro";
 import { getCompany } from "../utils/company";
 import { saveEnquiry } from "../utils/enquiries";
 
@@ -39,11 +40,12 @@ const sizes = ["Under 10 people", "10–25 people", "25–50 people", "50–200 
 <Base title="Contact" description="Tell us how your business runs today. We'll show you the system it could run on.">
 	<PageHero label="// contact">
 		<Fragment slot="title">Let's map <span class="grad">your system.</span></Fragment>
-		<p class="lead" style="max-width:620px;">Tell us how your business runs today. We'll show you the system it could run on.</p>
+		<p class="lead" style="max-width:640px;">Chat with our assistant. It takes about a minute, and our team arrives at your consultation already knowing how your business runs.</p>
 	</PageHero>
 	<Divider />
 
-	<section class="wrap" style="padding-top:96px;padding-bottom:120px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:48px;align-items:start;">
+	<section class="wrap contact-grid">
+		<div class="contact-main">
 		{status === "sent" ? (
 			<div class="panel form-box" role="status">
 				<span class="label">// received</span>
@@ -52,8 +54,17 @@ const sizes = ["Under 10 people", "10–25 people", "25–50 people", "50–200 
 				<a href="/" class="btn-ghost" style="align-self:flex-start;">Back to home</a>
 			</div>
 		) : (
-			<form method="post" class="panel form-box">
-				<div class="stack" style="gap:6px;margin-bottom:4px;"><span class="label" style="font-size:12px;">// form</span><h2 style="margin:0;font-weight:600;font-size:26px;letter-spacing:-.03em;">Book a systems consultation</h2></div>
+			<>
+			<div data-chat-wrap hidden>
+				<ChatShell variant="page" id="wx-page" replyTime={company.replyTime}>
+					<Fragment slot="actions">
+						<button type="button" class="wx-icon" data-chat-restart aria-label="Start over"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></button>
+						<button type="button" class="wx-pill" data-show-form>Prefer a form?</button>
+					</Fragment>
+				</ChatShell>
+			</div>
+			<form method="post" class="panel form-box" data-contact-form data-start={status === "error" ? "form" : "chat"}>
+				<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><div class="stack" style="gap:6px;margin-bottom:4px;"><span class="label" style="font-size:12px;">// form</span><h2 style="margin:0;font-weight:600;font-size:26px;letter-spacing:-.03em;">Book a systems consultation</h2></div><button type="button" class="wx-pill" data-show-chat hidden>Back to chat</button></div>
 				{status === "error" && <p role="alert" style="margin:0;padding:12px 14px;border:1px solid rgba(251,83,60,.5);border-radius:6px;color:#FFB4A8;font-size:14px;">Please add your name and work email{company.email ? <> — or write to us at <a href={`mailto:${company.email}`}>{company.email}</a></> : ""}.</p>}
 				<div class="two">
 					<div class="f"><label for="c-name" class="field-label">Full name</label><input id="c-name" name="name" required class="field" placeholder="Your name" value={values.name} /></div>
@@ -72,9 +83,21 @@ const sizes = ["Under 10 people", "10–25 people", "25–50 people", "50–200 
 				<div aria-hidden="true" style="position:absolute;left:-9999px;"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
 				<button type="submit" class="btn" style="justify-content:center;">Book a systems consultation</button>
 			</form>
+			</>
 		)}
+		</div>
 
-		<aside class="stack" style="gap:16px;">
+		<aside class="stack contact-aside" style="gap:16px;">
+			{status !== "sent" && (
+				<div class="wx-card" data-chat-card hidden>
+					<div class="wx-card-h">
+						<div class="wx-card-top"><span>// your enquiry</span><span><span data-chat-count>0</span>/7</span></div>
+						<div class="wx-progress" aria-hidden="true"><span data-chat-bar></span></div>
+						<span class="wx-card-sub">Fills in as you chat. Nothing is sent until you confirm.</span>
+					</div>
+					<div data-chat-fields></div>
+				</div>
+			)}
 			<div class="table">
 				<div class="th mono signal-c">// what happens next</div>
 				<div class="tr step"><span class="mono">01</span><div><strong>We reply within {company.replyTime}</strong><span>to set up a call at a time that suits you.</span></div></div>
@@ -87,15 +110,40 @@ const sizes = ["Under 10 people", "10–25 people", "25–50 people", "50–200 
 				{company.phone && <div class="tr kv"><span class="mono">phone / whatsapp</span><a href={company.whatsapp || `tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a></div>}
 				<div class="tr kv"><span class="mono">location</span><strong style="display:inline-flex;align-items:center;gap:8px;"><span class="dot" style="width:7px;height:7px;"></span>{company.location}</strong></div>
 			</div>
-			<div class="note" aria-hidden="true">
-				<img src="/media/octobot.svg" alt="" width="64" height="57" />
-				<span>Not a SaaS. An enterprise-grade system, open source, implemented for you.</span>
-			</div>
 		</aside>
 	</section>
 </Base>
 
+<script>
+	import { mountChat } from "../chat/render";
+
+	const wrap = document.querySelector<HTMLElement>("[data-chat-wrap]");
+	const root = wrap?.querySelector<HTMLElement>("[data-chat]");
+	const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+	const card = document.querySelector<HTMLElement>("[data-chat-card]");
+	const backBtn = document.querySelector<HTMLElement>("[data-show-chat]");
+
+	if (wrap && root && form) {
+		const show = (mode: "chat" | "form", focus = true) => {
+			wrap.hidden = mode !== "chat";
+			form.hidden = mode !== "form";
+			if (card) card.hidden = mode !== "chat";
+			if (focus && mode === "chat") root.querySelector<HTMLInputElement>("[data-chat-input]")?.focus({ preventScroll: true });
+		};
+		if (backBtn) backBtn.hidden = false;
+		mountChat(root);
+		show(form.dataset.start === "form" ? "form" : "chat", false);
+		root.querySelector("[data-show-form]")?.addEventListener("click", () => show("form"));
+		backBtn?.addEventListener("click", () => show("chat"));
+	}
+</script>
+
 <style>
+	.contact-grid { padding-top: 96px; padding-bottom: 120px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+	.contact-main { flex: 999 1 560px; min-width: 0; }
+	.contact-aside { flex: 1 1 320px; min-width: 0; }
+	[data-chat-wrap][hidden], .form-box[hidden], [data-chat-card][hidden], [data-show-chat][hidden] { display: none; }
+	@media (max-width: 640px) { .contact-grid { padding-top: 56px; padding-bottom: 80px; } .contact-main :global(.wx-chat--page) { height: min(640px, 78vh); } }
 	.form-box { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: clamp(24px, 4vw, 40px); }
 	.form-box::before { content: ""; position: absolute; width: 600px; height: 600px; left: -260px; top: -320px; background: radial-gradient(circle, rgba(173,241,91,.12), transparent 62%); pointer-events: none; }
 	.form-box > * { position: relative; }
@@ -118,6 +166,4 @@ const sizes = ["Under 10 people", "10–25 people", "25–50 people", "50–200 
 	.kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 	.kv .mono { font-size: 13px; color: rgba(255,255,255,.6); }
 	.kv strong, .kv a { font-weight: 600; }
-	.note { border: 1px solid rgba(173,241,91,.2); border-radius: var(--r-md); padding: 28px; display: flex; align-items: center; gap: 20px; background: linear-gradient(150deg, rgba(173,241,91,.1), var(--surface) 60%); font-size: 15px; line-height: 1.5; color: rgba(255,255,255,.8); }
-	.note img { width: 64px; height: auto; flex: none; }
 </style>

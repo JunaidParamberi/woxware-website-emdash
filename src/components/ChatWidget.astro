@@ -1,0 +1,144 @@
+---
+/**
+ * Floating "Ask Woxware" assistant, on every page except /contact.
+ * The chat code is only downloaded when the visitor first opens it.
+ */
+import ChatShell from "./ChatShell.astro";
+import { getCompany } from "../utils/company";
+
+const company = await getCompany();
+---
+
+<div class="wxw" data-wxw>
+	<div class="wxw-teaser" data-wxw-teaser hidden>
+		<p>Planning a new system? I can book your consultation in about a minute.</p>
+		<button type="button" class="wx-icon" data-wxw-dismiss aria-label="Dismiss">
+			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+		</button>
+	</div>
+
+	<div class="wxw-panel" id="wxw-panel" data-wxw-panel hidden>
+		<ChatShell variant="widget" id="wx-widget" replyTime={company.replyTime}>
+			<Fragment slot="actions">
+				<button type="button" class="wx-icon" data-chat-restart aria-label="Start over"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></button>
+				<button type="button" class="wx-icon" data-wxw-close aria-label="Close chat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+			</Fragment>
+			<a slot="footer" href="/contact" class="wxw-full">open the full chat on the contact page ↗</a>
+		</ChatShell>
+	</div>
+
+	<button type="button" class="wxw-launch" data-wxw-launch aria-controls="wxw-panel" aria-expanded="false" aria-label="Open the Woxware assistant">
+		<span class="wxw-orb"><img src="/media/octobot.svg" alt="" width="28" height="25" /><svg class="wxw-x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b0e17" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></span>
+		<span class="wxw-label">Ask Woxware</span>
+	</button>
+</div>
+
+<script>
+	const host = document.querySelector<HTMLElement>("[data-wxw]");
+	const launch = host?.querySelector<HTMLButtonElement>("[data-wxw-launch]");
+	const panel = host?.querySelector<HTMLElement>("[data-wxw-panel]");
+	const teaser = host?.querySelector<HTMLElement>("[data-wxw-teaser]");
+
+	if (host && launch && panel) {
+		let booted = false;
+		const TEASE_KEY = "wx-teased";
+		const seen = () => {
+			try {
+				return sessionStorage.getItem(TEASE_KEY) === "1" || sessionStorage.getItem("wx-chat") !== null;
+			} catch {
+				return true;
+			}
+		};
+		const markSeen = () => {
+			try {
+				sessionStorage.setItem(TEASE_KEY, "1");
+			} catch {
+				/* ignore */
+			}
+		};
+		const hideTeaser = () => {
+			if (teaser) teaser.hidden = true;
+			markSeen();
+		};
+
+		async function open() {
+			hideTeaser();
+			panel!.hidden = false;
+			host!.classList.add("is-open");
+			launch!.setAttribute("aria-expanded", "true");
+			launch!.setAttribute("aria-label", "Close the Woxware assistant");
+			if (!booted) {
+				booted = true;
+				const { mountChat } = await import("../chat/render");
+				mountChat(panel!.querySelector<HTMLElement>("[data-chat]")!);
+			}
+			panel!.querySelector<HTMLInputElement>("[data-chat-input]")?.focus({ preventScroll: true });
+		}
+		function close() {
+			panel!.hidden = true;
+			host!.classList.remove("is-open");
+			launch!.setAttribute("aria-expanded", "false");
+			launch!.setAttribute("aria-label", "Open the Woxware assistant");
+			launch!.focus();
+		}
+
+		launch.addEventListener("click", () => (panel.hidden ? open() : close()));
+		host.querySelector("[data-wxw-close]")?.addEventListener("click", close);
+		host.querySelector("[data-wxw-dismiss]")?.addEventListener("click", hideTeaser);
+		panel.addEventListener("keydown", (e) => {
+			if (e.key === "Escape") close();
+		});
+
+		// One gentle nudge per visit, after the visitor has had time to read.
+		if (teaser && !seen()) {
+			setTimeout(() => {
+				if (panel.hidden && !seen()) {
+					teaser.hidden = false;
+					markSeen();
+				}
+			}, 12000);
+		}
+	}
+</script>
+
+<style>
+	.wxw { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; font-family: var(--font-body); }
+	.wxw [hidden] { display: none !important; }
+
+	.wxw-launch { display: inline-flex; align-items: center; gap: 10px; height: 58px; padding: 0 22px 0 7px; border-radius: 999px; border: 1px solid rgba(173,241,91,.4); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; box-shadow: 0 16px 40px rgba(0,0,0,.5); transition: transform .2s ease, border-color .2s; animation: wxw-ring 2.4s ease-out 1s 2; }
+	.wxw-launch:hover { transform: translateY(-2px); border-color: var(--lime); }
+	.wxw-launch:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+	.wxw-orb { width: 44px; height: 44px; border-radius: 50%; background: var(--lime); display: grid; place-items: center; flex: none; }
+	.wxw-orb img { width: 28px; height: auto; filter: brightness(0) saturate(100%) invert(5%) sepia(20%) saturate(2000%) hue-rotate(200deg); }
+	.wxw-x { display: none; }
+	.wxw.is-open .wxw-orb img { display: none; }
+	.wxw.is-open .wxw-x { display: block; }
+	.wxw.is-open .wxw-launch { padding: 0 7px; }
+	.wxw.is-open .wxw-label { display: none; }
+
+	.wxw-panel { width: 400px; height: min(620px, calc(100vh - 140px)); border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 40px 100px rgba(0,0,0,.6), 0 0 0 1px rgba(173,241,91,.06); animation: wxw-pop .3s cubic-bezier(.2,.8,.2,1) both; transform-origin: bottom right; }
+	.wxw-panel :global(.wx-chat) { height: 100%; }
+	.wxw-full { align-self: center; font-family: var(--font-mono); font-size: 11.5px; color: rgba(255,255,255,.55); text-decoration: none; }
+	.wxw-full:hover { color: var(--lime); }
+
+	.wxw-teaser { position: relative; width: 270px; background: var(--surface-2); border: 1px solid rgba(255,255,255,.1); border-radius: 16px 16px 6px 16px; padding: 14px 44px 14px 16px; box-shadow: 0 20px 50px rgba(0,0,0,.45); animation: wxw-pop .3s ease both; }
+	.wxw-teaser p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.9); }
+	.wxw-teaser .wx-icon { position: absolute; top: 4px; right: 4px; }
+
+	@keyframes wxw-pop { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+	@keyframes wxw-ring { 0% { box-shadow: 0 16px 40px rgba(0,0,0,.5), 0 0 0 0 rgba(173,241,91,.45); } 70% { box-shadow: 0 16px 40px rgba(0,0,0,.5), 0 0 0 14px rgba(173,241,91,0); } 100% { box-shadow: 0 16px 40px rgba(0,0,0,.5), 0 0 0 0 rgba(173,241,91,0); } }
+
+	@media (max-width: 640px) {
+		.wxw { right: 16px; bottom: 16px; }
+		.wxw-launch { width: 60px; height: 60px; padding: 0; justify-content: center; border: 0; background: var(--lime); box-shadow: 0 0 0 6px rgba(173,241,91,.15), 0 16px 40px rgba(0,0,0,.5); }
+		.wxw-label { display: none; }
+		.wxw-orb { width: auto; height: auto; background: none; }
+		.wxw-orb img { width: 34px; }
+		.wxw.is-open .wxw-launch { display: none; }
+		.wxw-panel { position: fixed; inset: 40px 0 0 0; width: auto; height: auto; border-radius: 22px 22px 0 0; border-bottom: 0; }
+		.wxw-teaser { width: min(260px, calc(100vw - 32px)); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.wxw-launch, .wxw-panel, .wxw-teaser { animation: none; transition: none; }
+	}
+</style>

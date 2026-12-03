@@ -2,7 +2,8 @@
 const photos: [RegExp, string][] = [
 	[/construct|contract/i, "/media/case-construction.jpg"],
 	[/clinic|health|medical|hospital/i, "/media/case-clinic.jpg"],
-	[/manpower|staffing|recruit/i, "/media/office-before.jpg"],
+	[/trading|warehouse|logistic|distribut|wholesale/i, "/media/hero-warehouse.jpg"],
+	[/manpower|staffing|recruit|hr\b/i, "/media/hero-hr.jpg"],
 ];
 
 export function sectorPhoto(sector?: string | null): string | undefined {

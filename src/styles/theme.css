@@ -45,7 +45,7 @@ a:hover { color: var(--lime-hover); }
 /* ---------- Layout primitives ---------- */
 .page { position: relative; }
 .rails {
-	position: absolute; top: 84px; bottom: 0; left: 50%;
+	position: absolute; top: 64px; bottom: 0; left: 50%;
 	width: min(var(--wrap), 100%); transform: translateX(-50%);
 	border-left: 1px solid rgba(255, 255, 255, 0.07);
 	border-right: 1px solid rgba(255, 255, 255, 0.07);
@@ -64,7 +64,7 @@ a:hover { color: var(--lime-hover); }
 .stack-lg { display: flex; flex-direction: column; gap: 48px; }
 
 /* ---------- Type ---------- */
-.label { font-family: var(--font-mono); font-size: 13px; color: var(--lime); }
+.label { font-size: 14px; font-weight: 500; color: var(--lime); }
 .label.signal { color: var(--signal); }
 .label.lavender { color: var(--lavender); }
 .label.muted { color: rgba(255, 255, 255, 0.6); }
@@ -82,7 +82,7 @@ a:hover { color: var(--lime-hover); }
 .accent { color: var(--lime); }
 
 /* ---------- Hero backgrounds ---------- */
-.hero { position: relative; overflow: hidden; padding-top: 84px; }
+.hero { position: relative; overflow: hidden; padding-top: 64px; }
 .hero-grid {
 	position: absolute; inset: 0;
 	background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
@@ -123,15 +123,15 @@ a:hover { color: var(--lime-hover); }
 
 /* ---------- Buttons ---------- */
 .btn {
-	display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px;
-	border-radius: var(--r-sm); background: var(--lime); color: var(--bg); font-weight: 600; font-size: 16px;
-	text-decoration: none; border: 0; font-family: inherit; cursor: pointer; transition: background .2s ease, box-shadow .2s ease;
+	display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px;
+	border-radius: 999px; background: var(--lime); color: var(--bg); font-weight: 600; font-size: 15px;
+	text-decoration: none; border: 0; font-family: inherit; cursor: pointer; transition: background .2s ease;
 }
-.btn:hover { background: var(--lime-hover); color: var(--bg); box-shadow: 0 0 32px -4px rgba(173,241,91,.55); }
+.btn:hover { background: var(--lime-hover); color: var(--bg); }
 .btn-ghost {
-	display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: var(--r-sm);
-	border: 1px solid rgba(255,255,255,.2); color: var(--text); font-weight: 600; font-size: 16px; text-decoration: none;
-	background: rgba(255,255,255,.02); transition: background .2s ease, border-color .2s ease;
+	display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px;
+	border: 1px solid rgba(255,255,255,.18); color: var(--text); font-weight: 600; font-size: 15px; text-decoration: none;
+	background: transparent; transition: background .2s ease, border-color .2s ease;
 }
 .btn-ghost:hover { color: var(--text); background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.4); }
 .link-arrow { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-decoration: none; color: var(--text); }
@@ -152,7 +152,7 @@ textarea.field { padding: 12px 14px; resize: vertical; }
 .field-label { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.85); }
 
 /* ---------- Chips / pills ---------- */
-.pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 10px; border: 1px solid rgba(173,241,91,.3); border-radius: 999px; font-family: var(--font-mono); font-size: 13px; color: var(--lime); background: rgba(173,241,91,.06); }
+.pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border: 1px solid rgba(173,241,91,.3); border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--lime); background: rgba(173,241,91,.06); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
 
 /* ---------- Light section ---------- */

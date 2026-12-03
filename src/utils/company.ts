@@ -1,4 +1,5 @@
 import { getEmDashEntry } from "emdash";
+import { filled } from "./filled";
 
 export interface Company {
 	email: string;
@@ -13,7 +14,7 @@ const defaults: Company = {
 	phone: "",
 	whatsapp: "",
 	location: "United Arab Emirates",
-	replyTime: "[time frame]",
+	replyTime: "one working day",
 };
 
 /** Company details live in the `company` collection, entry slug `main`. */
@@ -21,7 +22,7 @@ export async function getCompany(): Promise<Company> {
 	try {
 		const { entry } = await getEmDashEntry("company", "main");
 		const d = (entry?.data ?? {}) as Record<string, unknown>;
-		const s = (k: string) => (typeof d[k] === "string" && (d[k] as string).trim() ? (d[k] as string) : "");
+		const s = (k: string) => filled(d[k]);
 		return {
 			email: s("email"),
 			phone: s("phone"),

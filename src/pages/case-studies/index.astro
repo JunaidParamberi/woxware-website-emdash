@@ -5,6 +5,8 @@ import PageHero from "../../components/PageHero.astro";
 import Divider from "../../components/Divider.astro";
 import Cta from "../../components/Cta.astro";
 import Arrow from "../../components/Arrow.astro";
+import { sectorPhoto } from "../../utils/sector-photo";
+import { filled } from "../../utils/filled";
 
 const { entries: studies, cacheHint } = await getEmDashCollection("case_studies", { orderBy: { position: "asc" } });
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
@@ -28,16 +30,16 @@ const accents = ["#BBB5FA", "#FB533C", "#ADF15B"];
 			<article class="jgrid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));">
 				<div class="placeholder-shot" style="min-height:460px;">
 					<div class="glow" aria-hidden="true" style="width:560px;height:560px;background:radial-gradient(circle,rgba(173,241,91,.18),transparent 60%);"></div>
-					{featured.data.screenshot?.src ? <img src={featured.data.screenshot.src} alt={featured.data.screenshot.alt || featured.data.title} /> : <span>[{featured.data.title} system screenshot]</span>}
+					{featured.data.screenshot?.src ? <img src={featured.data.screenshot.src} alt={featured.data.screenshot.alt || featured.data.title} /> : sectorPhoto(featured.data.sector) ? <img src={sectorPhoto(featured.data.sector)} alt={`${featured.data.title} team at work`} loading="lazy" /> : <span>{featured.data.title}</span>}
 				</div>
 				<div class="stack" style="background:var(--bg);padding:clamp(28px,4vw,52px);gap:20px;">
 					<span class="label">featured · {featured.data.sector}</span>
 					<h2 style="margin:0;font-weight:600;font-size:40px;letter-spacing:-.035em;" {...featured.edit.title}>{featured.data.title}</h2>
 					{featured.data.challenge && <div class="stack" style="gap:6px;"><span class="label signal" style="font-size:12px;">the challenge</span><p class="small" style="font-size:16px;line-height:1.65;color:rgba(255,255,255,.7);">{featured.data.challenge}</p></div>}
 					{featured.data.building && <div class="stack" style="gap:6px;"><span class="label" style="font-size:12px;">what we're building</span><p class="small" style="font-size:16px;line-height:1.65;color:rgba(255,255,255,.7);">{featured.data.building}</p></div>}
-					{featured.data.metrics?.length > 0 && (
+					{(featured.data.metrics ?? []).some((m: any) => filled(m.value)) && (
 						<div class="jgrid" style="grid-template-columns:repeat(3,minmax(0,1fr));border-radius:6px;margin-top:6px;">
-							{featured.data.metrics.slice(0, 3).map((m: any) => (
+							{(featured.data.metrics ?? []).filter((m: any) => filled(m.value)).slice(0, 3).map((m: any) => (
 								<div style="background:var(--surface);padding:16px;"><div style="font-weight:600;font-size:26px;letter-spacing:-.03em;">{m.value}</div><div class="mono" style="font-size:12px;color:rgba(255,255,255,.6);">{m.label}</div></div>
 							))}
 						</div>
@@ -54,13 +56,13 @@ const accents = ["#BBB5FA", "#FB533C", "#ADF15B"];
 				{others.map((s, i) => (
 					<a href={`/case-studies/${s.id}`} class="cell" style="padding:0;gap:0;text-decoration:none;color:#fff;">
 						<div class="placeholder-shot" style="min-height:0;aspect-ratio:16/9;border-bottom:1px solid var(--line-soft);">
-							{s.data.screenshot?.src ? <img src={s.data.screenshot.src} alt={s.data.screenshot.alt || s.data.title} /> : <span>[{s.data.title} screenshot]</span>}
+							{s.data.screenshot?.src ? <img src={s.data.screenshot.src} alt={s.data.screenshot.alt || s.data.title} /> : sectorPhoto(s.data.sector) ? <img src={sectorPhoto(s.data.sector)} alt={`${s.data.title} team at work`} loading="lazy" /> : <span>{s.data.title}</span>}
 						</div>
 						<div class="stack" style="padding:32px;gap:14px;">
 							<span class="mono" style={`font-size:13px;color:${accents[i % accents.length]};`}>{s.data.sector}</span>
 							<h3 style="margin:0;font-weight:600;font-size:28px;letter-spacing:-.03em;">{s.data.title}</h3>
 							<p class="small" style="font-size:16px;line-height:1.65;">{s.data.summary}</p>
-							{s.data.result && <p style="margin:0;padding-top:14px;border-top:1px dashed rgba(255,255,255,.12);font-size:16px;line-height:1.65;font-weight:500;">{s.data.result}</p>}
+							{filled(s.data.result) && <p style="margin:0;padding-top:14px;border-top:1px dashed rgba(255,255,255,.12);font-size:16px;line-height:1.65;font-weight:500;">{s.data.result}</p>}
 						</div>
 					</a>
 				))}

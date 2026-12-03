@@ -4,6 +4,8 @@ import { PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import Divider from "../../components/Divider.astro";
 import Cta from "../../components/Cta.astro";
+import { sectorPhoto } from "../../utils/sector-photo";
+import { filled } from "../../utils/filled";
 import { resolveStarterSiteIdentity } from "../../utils/site-identity";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -33,15 +35,15 @@ const d = study.data;
 	<section class="wrap" style="padding-top:80px;padding-bottom:40px;">
 		<div class="jgrid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));">
 			<div class="placeholder-shot" style="min-height:420px;">
-				{d.screenshot?.src ? <img src={d.screenshot.src} alt={d.screenshot.alt || d.title} /> : <span>[{d.title} screenshot]</span>}
+				{d.screenshot?.src ? <img src={d.screenshot.src} alt={d.screenshot.alt || d.title} /> : sectorPhoto(d.sector) ? <img src={sectorPhoto(d.sector)} alt={`${d.title} team at work`} loading="lazy" /> : <span>{d.title}</span>}
 			</div>
 			<div class="stack" style="background:var(--bg);padding:clamp(28px,4vw,48px);gap:20px;">
 				{d.challenge && <div class="stack" style="gap:6px;"><span class="label signal" style="font-size:12px;">the challenge</span><p class="small" style="font-size:16px;line-height:1.65;">{d.challenge}</p></div>}
 				{d.building && <div class="stack" style="gap:6px;"><span class="label" style="font-size:12px;">what we built</span><p class="small" style="font-size:16px;line-height:1.65;">{d.building}</p></div>}
-				{d.result && <div class="stack" style="gap:6px;"><span class="label lavender" style="font-size:12px;">the result</span><p style="margin:0;font-size:17px;line-height:1.6;font-weight:500;">{d.result}</p></div>}
-				{d.metrics?.length > 0 && (
+				{filled(d.result) && <div class="stack" style="gap:6px;"><span class="label lavender" style="font-size:12px;">the result</span><p style="margin:0;font-size:17px;line-height:1.6;font-weight:500;">{d.result}</p></div>}
+				{(d.metrics ?? []).some((m: any) => filled(m.value)) && (
 					<div class="jgrid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-radius:6px;">
-						{d.metrics.map((m: any) => (
+						{(d.metrics ?? []).filter((m: any) => filled(m.value)).map((m: any) => (
 							<div style="background:var(--surface);padding:16px;"><div style="font-weight:600;font-size:26px;letter-spacing:-.03em;">{m.value}</div><div class="mono" style="font-size:12px;color:rgba(255,255,255,.6);">{m.label}</div></div>
 						))}
 					</div>
@@ -50,7 +52,7 @@ const d = study.data;
 		</div>
 	</section>
 
-	{d.content?.length > 0 && (
+	{(d.content?.length ?? 0) > 0 && (
 		<article class="prose" style="max-width:760px;margin:0 auto;padding:56px 24px 40px;">
 			<PortableText value={d.content} />
 		</article>

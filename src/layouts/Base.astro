@@ -4,6 +4,7 @@ import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
+import ChatWidget from "../components/ChatWidget.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import "../styles/theme.css";
 
@@ -73,6 +74,7 @@ const pageCtx = createPublicPageContext({
 			</main>
 			<Footer />
 		</div>
+		{!Astro.url.pathname.startsWith("/contact") && <ChatWidget />}
 		<EmDashBodyEnd page={pageCtx} />
 	</body>
 </html>

@@ -14,6 +14,11 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 	return n;
 }
 
+/** appendChild-based append (Workers types shadow the DOM's Element.append signature). */
+function add(parent: Node, ...kids: (Node | string)[]): void {
+	for (const k of kids) parent.appendChild(typeof k === "string" ? document.createTextNode(k) : k);
+}
+
 function avatar(): HTMLElement {
 	const w = el("span", "wx-av");
 	const img = el("img");
@@ -21,7 +26,7 @@ function avatar(): HTMLElement {
 	img.alt = "";
 	img.width = 28;
 	img.height = 25;
-	w.append(img);
+	add(w, img);
 	return w;
 }
 
@@ -73,18 +78,18 @@ export function mountChat(root: HTMLElement): ChatEngine {
 	typing.hidden = true;
 	const dots = el("div", "wx-bubble");
 	dots.innerHTML = "<i></i><i></i><i></i>";
-	typing.append(avatar(), dots);
+	add(typing, avatar(), dots);
 
 	let rendered = 0;
 	let firstPaint = true;
 
 	function summaryCard(s: ChatState): HTMLElement {
 		const card = el("div", "wx-summary");
-		card.append(el("div", "wx-summary-h", "// your enquiry"));
+		add(card, el("div", "wx-summary-h", "// your enquiry"));
 		for (const st of STEPS) {
 			const r = el("div", "wx-summary-r");
-			r.append(el("span", "", st.label), el("span", "", s.answers[st.key] || "—"));
-			card.append(r);
+			add(r, el("span", "", st.label), el("span", "", s.answers[st.key] || "—"));
+			add(card, r);
 		}
 		const actions = el("div", "wx-summary-a");
 		actions.dataset.summaryActions = "";
@@ -97,8 +102,8 @@ export function mountChat(root: HTMLElement): ChatEngine {
 			engine.restart();
 			input.focus();
 		});
-		actions.append(send, again);
-		card.append(actions);
+		add(actions, send, again);
+		add(card, actions);
 		return card;
 	}
 
@@ -110,13 +115,13 @@ export function mountChat(root: HTMLElement): ChatEngine {
 		typing.remove();
 		for (let i = rendered; i < s.log.length; i++) {
 			const m = s.log[i];
-			if (m.from === "me") log.append(el("div", "wx-me", m.text));
-			else if (m.from === "summary") log.append(summaryCard(s));
+			if (m.from === "me") add(log, el("div", "wx-me", m.text));
+			else if (m.from === "summary") add(log, summaryCard(s));
 			else {
 				const row = el("div", "wx-row");
-				if (variant === "page") row.append(avatar());
-				row.append(el("div", "wx-bubble", m.text));
-				log.append(row);
+				if (variant === "page") add(row, avatar());
+				add(row, el("div", "wx-bubble", m.text));
+				add(log, row);
 			}
 		}
 		rendered = s.log.length;
@@ -132,7 +137,7 @@ export function mountChat(root: HTMLElement): ChatEngine {
 		const actions = [...log.querySelectorAll<HTMLElement>("[data-summary-actions]")];
 		actions.forEach((a, i) => (a.hidden = i !== actions.length - 1 || s.sent || s.step < STEPS.length || s.typing));
 		typing.hidden = !s.typing;
-		log.append(typing);
+		add(log, typing);
 		if (firstPaint) {
 			const prev = scroll.style.scrollBehavior;
 			scroll.style.scrollBehavior = "auto";
@@ -155,27 +160,27 @@ export function mountChat(root: HTMLElement): ChatEngine {
 				const on = s.picked.includes(o);
 				b.setAttribute("aria-pressed", String(on));
 				if (on) b.insertAdjacentHTML("afterbegin", CHECK);
-				b.append(o);
+				add(b, o);
 				b.addEventListener("click", () => engine.toggle(o));
 			} else {
 				b.textContent = o;
 				b.addEventListener("click", () => engine.answer(o));
 			}
-			chips.append(b);
+			add(chips, b);
 		}
 		if (st.kind === "multi" && s.picked.length) {
 			const go = el("button", "wx-chip wx-chip--go", "Continue →");
 			go.type = "button";
 			go.dataset.opt = "__go";
 			go.addEventListener("click", () => engine.continueMulti());
-			chips.append(go);
+			add(chips, go);
 		}
 		if (st.skip) {
 			const sk = el("button", "wx-chip wx-chip--skip", "Skip");
 			sk.type = "button";
 			sk.dataset.opt = "__skip";
 			sk.addEventListener("click", () => engine.skip());
-			chips.append(sk);
+			add(chips, sk);
 		}
 		if (focusedOpt) chips.querySelector<HTMLElement>(`[data-opt="${CSS.escape(focusedOpt)}"]`)?.focus();
 	}
@@ -199,8 +204,8 @@ export function mountChat(root: HTMLElement): ChatEngine {
 				const now = !has && i === s.step;
 				const row = el("div", `wx-field${has ? " is-done" : now ? " is-now" : ""}`);
 				const body = el("div");
-				body.append(el("small", "", x.label), el("span", "", has ? s.answers[x.key] || "Skipped" : now ? "Asking now…" : "Waiting"));
-				row.append(el("b"), body);
+				add(body, el("small", "", x.label), el("span", "", has ? s.answers[x.key] || "Skipped" : now ? "Asking now…" : "Waiting"));
+				add(row, el("b"), body);
 				return row;
 			}),
 		);

@@ -1,0 +1,33 @@
+---
+import Apps from '../components/Apps';
+import Calculator from '../components/Calculator';
+import Contact from '../components/Contact';
+import Faq from '../components/Faq';
+import Footer from '../components/Footer';
+import Header from '../components/Header';
+import Hero from '../components/Hero';
+import Industries from '../components/Industries';
+import KatGroup from '../components/KatGroup';
+import Limits from '../components/Limits';
+import Pricing from '../components/Pricing';
+import Project from '../components/Project';
+import Start from '../components/Start';
+import Base from '../layouts/Base.astro';
+---
+<Base>
+  <Header client:load />
+  <main>
+    <Hero client:load />
+    <Apps client:load />
+    <Start client:load />
+    <Industries client:load />
+    <KatGroup />
+    <Limits />
+    <Project />
+    <Calculator client:load />
+    <Pricing />
+    <Faq />
+    <Contact client:load />
+  </main>
+  <Footer />
+</Base>

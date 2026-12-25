@@ -1,4 +1,5 @@
-import { site } from '../data/site';
+/** @jsxImportSource preact */
+import { site } from '../../data/suite/site';
 
 export default function KatGroup() {
   const { quote, person, results } = site.kat;

@@ -1,6 +1,7 @@
+/** @jsxImportSource preact */
 import { useState } from 'preact/hooks';
-import { apps } from '../data/apps';
-import { pixels } from '../data/pixels';
+import { apps } from '../../data/suite/apps';
+import { pixels } from '../../data/suite/pixels';
 
 const rail = apps.slice(0, 7).map((a, i) => ({ d: a.d, rb: i === 0 ? '#ADF15B' : '#2A3044', rf: i === 0 ? '#151823' : '#DDE4EE' }));
 const heroSteps = [

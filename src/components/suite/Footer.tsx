@@ -1,9 +1,9 @@
-import { menuGroups as groups } from '../data/apps';
-import { site } from '../data/site';
+/** @jsxImportSource preact */
+import { menuGroups as groups } from '../../data/suite/apps';
 
-export default function Footer() {
-  const { email, phone } = site;
+interface Props { email: string; phone: string }
 
+export default function Footer({ email, phone }: Props) {
   return (
 <footer style="background: #11141F; color: #F3F7EF; font-size: 17px">
 <div style="max-width: 1280px; margin: 0 auto; padding: 64px 24px 32px; box-sizing: border-box">

@@ -1,5 +1,6 @@
+/** @jsxImportSource preact */
 import { useEffect, useState } from 'preact/hooks';
-import { menuGroups as groups } from '../data/apps';
+import { menuGroups as groups } from '../../data/suite/apps';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);

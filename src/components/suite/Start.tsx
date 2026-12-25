@@ -1,5 +1,6 @@
+/** @jsxImportSource preact */
 import { useState } from 'preact/hooks';
-import { departments } from '../data/departments';
+import { departments } from '../../data/suite/departments';
 
 export default function Start() {
   const [index, setIndex] = useState(0);

@@ -1,6 +1,8 @@
 # Woxware website (EmDash + Astro on Cloudflare)
 
-The dark, Cloudflare-style Woxware site. Pages are Astro; the editable content lives in EmDash.
+The Woxware site. Pages are Astro; the editable content lives in EmDash.
+
+The home page is the light, single-page product-suite design. Its sections are in `src/components/suite/`, its content in `src/data/suite/`, its layout in `src/layouts/Suite.astro` and its styles in `src/styles/suite.css`. Prices are in `src/components/suite/Pricing.tsx`. The other pages still use the earlier dark design.
 
 ## Run it locally
 

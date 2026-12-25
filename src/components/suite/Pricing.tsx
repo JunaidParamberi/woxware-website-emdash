@@ -1,3 +1,4 @@
+/** @jsxImportSource preact */
 export default function Pricing() {
   return (
 <section id="pricing" style="border-top: 1px solid var(--line)">

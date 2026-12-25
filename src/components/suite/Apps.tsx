@@ -1,5 +1,6 @@
+/** @jsxImportSource preact */
 import { useState } from 'preact/hooks';
-import { apps as all, appsByCategory, categories } from '../data/apps';
+import { apps as all, appsByCategory, categories } from '../../data/suite/apps';
 
 export default function Apps() {
   const [filter, setFilter] = useState('All apps');

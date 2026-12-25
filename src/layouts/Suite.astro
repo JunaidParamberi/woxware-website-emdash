@@ -1,0 +1,61 @@
+---
+/** Layout for the single-page product-suite site. No chat widget, own header and footer. */
+import "@fontsource/figtree/400.css";
+import "@fontsource/figtree/500.css";
+import "@fontsource/figtree/600.css";
+import "@fontsource/figtree/700.css";
+import "@fontsource/poppins/600.css";
+import "@fontsource/poppins/700.css";
+import "../styles/suite.css";
+import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
+import { createPublicPageContext } from "emdash/page";
+import Footer from "../components/suite/Footer";
+import { getCompany } from "../utils/company";
+
+interface Props {
+	title?: string;
+	description?: string;
+	index?: boolean;
+}
+
+const {
+	title = "Woxware | Business apps and AI agents, set up around you",
+	description = "Woxware sets up open-source business apps and AI agents for sales, marketing, buying and projects. The system does the work and you make the decisions.",
+	index = true,
+} = Astro.props;
+const { email, phone } = await getCompany();
+const pageCtx = createPublicPageContext({
+	Astro,
+	kind: "custom",
+	pageType: "website",
+	title,
+	pageTitle: title,
+	description,
+	image: new URL("/images/share.jpg", Astro.url).href,
+	siteName: "Woxware",
+});
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		{!index && <meta name="robots" content="noindex" />}
+		<link rel="icon" type="image/svg+xml" href="/images/wox.svg" />
+		<EmDashHead page={pageCtx} />
+	</head>
+	<body>
+		<EmDashBodyStart page={pageCtx} />
+		<div class="wx" id="top" style="font-family: Figtree, sans-serif; font-size: 18px; line-height: 1.55; overflow-x: clip">
+			<script is:inline>
+				// Runs before anything is drawn, so a saved dark choice never flashes white.
+				try { if (localStorage.getItem("theme") === "dark") document.getElementById("top").classList.add("dark"); } catch {}
+			</script>
+			<slot />
+			<Footer email={email} phone={phone} />
+		</div>
+		<EmDashBodyEnd page={pageCtx} />
+	</body>
+</html>

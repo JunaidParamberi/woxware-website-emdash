@@ -1,3 +1,4 @@
+/** @jsxImportSource preact */
 export default function Limits() {
   return (
 <section id="limits">

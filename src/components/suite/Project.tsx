@@ -1,3 +1,4 @@
+/** @jsxImportSource preact */
 export default function Project() {
   return (
 <section id="project" style="background: #1C2F66; color: #fff">

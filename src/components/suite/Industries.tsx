@@ -1,5 +1,6 @@
+/** @jsxImportSource preact */
 import { useState } from 'preact/hooks';
-import { jobs } from '../data/jobs';
+import { jobs } from '../../data/suite/jobs';
 
 export default function Industries() {
   const [index, setIndex] = useState(0);

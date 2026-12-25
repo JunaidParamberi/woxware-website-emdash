@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://woxware.io/sitemap-index.xml

@@ -1,3 +1,4 @@
+/** @jsxImportSource preact */
 export default function Faq() {
   return (
 <section style="border-top: 1px solid var(--line)">

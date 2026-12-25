@@ -1,9 +1,23 @@
 ---
 import Suite from "../layouts/Suite.astro";
+import { loginUrl } from "../data/suite/packages";
+
+// Stripe sends new subscribers here after payment. The contact form, when it
+// runs without JavaScript, sends people here with ?from=enquiry.
+const enquiry = Astro.url.searchParams.get("from") === "enquiry";
+const heading = enquiry ? "Thank you" : "Thank you for subscribing";
+const text = enquiry
+	? "We have your message and will get back to you."
+	: "Check your email for a link to set your password. Our team will then prepare your workspace.";
 ---
-<Suite title="Thank you | Woxware" index={false}>
-  <header style="border-bottom: 1px solid var(--line)"><div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; box-sizing: border-box"><a href="/" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -.03em"><img src="/images/wox.svg" alt="" width="36" height="32" />woxware</a></div></header>
-  <main class="sec" style="max-width: 1280px; margin: 0 auto; padding: 88px 24px; box-sizing: border-box; min-height: 50vh"><div style="max-width: 680px">
-<h1 style="font-size: clamp(34px, 5vw, 60px); line-height: 1.08; letter-spacing: -.045em">Thank you</h1><p style="margin-top: 20px; font-size: 20px">We have your message and will get back to you.</p><a class="btn" href="/" style="margin-top: 28px">Back to the site</a>
-  </div></main>
+<Suite title={`${heading} | Woxware`} index={false}>
+	<header style="border-bottom: 1px solid var(--line)"><div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; box-sizing: border-box"><a href="/" aria-label="Woxware home" style="display: inline-flex; align-items: center; min-height: 44px"><img src="/media/logo.svg" alt="Woxware" width="140" height="22" style="height: 22px; width: auto" /></a></div></header>
+	<main class="sec" style="max-width: 1280px; margin: 0 auto; padding: 88px 24px; box-sizing: border-box; min-height: 50vh"><div style="max-width: 680px">
+		<h1 style="font-size: clamp(32px, 4.4vw, 52px); line-height: 1.08; letter-spacing: -.045em">{heading}</h1>
+		<p style="margin-top: 18px; font-size: 18px; color: var(--mute)">{text}</p>
+		<div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px">
+			{!enquiry && <a class="btn" href={loginUrl}>Log in</a>}
+			<a class={enquiry ? "btn" : "btn alt"} href="/">Back to the site</a>
+		</div>
+	</div></main>
 </Suite>

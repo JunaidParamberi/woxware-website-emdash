@@ -1,0 +1,38 @@
+---
+/** Plain reading page for the terms, privacy and refund policies. */
+import Suite from "./Suite.astro";
+import { getCompany } from "../utils/company";
+
+interface Props {
+	title: string;
+	description: string;
+	updated: string;
+}
+
+const { title, description, updated } = Astro.props;
+const { email } = await getCompany();
+const pages = [
+	{ href: "/terms", label: "Terms of service" },
+	{ href: "/privacy", label: "Privacy policy" },
+	{ href: "/refunds", label: "Refund policy" },
+];
+---
+<Suite title={`${title} | Woxware`} description={description}>
+	<header style="border-bottom: 1px solid var(--line)"><div style="max-width: 1280px; margin: 0 auto; padding: 18px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px"><a href="/" aria-label="Woxware home" style="display: inline-flex; align-items: center; min-height: 44px"><img src="/media/logo.svg" alt="Woxware" width="140" height="22" style="height: 22px; width: auto" /></a><a class="btn alt" href="/#pricing">See the packages</a></div></header>
+	<main class="sec legal" style="max-width: 1280px; margin: 0 auto; padding: 72px 24px 96px; box-sizing: border-box">
+		<div style="max-width: 720px">
+			<nav aria-label="Policies" style="display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px">{pages.map((p) => <a href={p.href} aria-current={Astro.url.pathname === p.href ? "page" : undefined} style={`min-height: 44px; display: inline-flex; align-items: center; color: ${Astro.url.pathname === p.href ? "var(--ink)" : "var(--mute)"}; font-weight: 600`}>{p.label}</a>)}</nav>
+			<h1 style="margin-top: 20px; font-size: clamp(32px, 4vw, 48px); line-height: 1.1; letter-spacing: -.045em">{title}</h1>
+			<p style="margin-top: 12px; color: var(--mute); font-size: 15px">Last updated {updated}</p>
+			<div style="margin-top: 36px"><slot /></div>
+			<p style="margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--mute)">Questions about this page? {email ? <>Email <a href={`mailto:${email}`}>{email}</a> or use</> : "Use"} <a href="/#contact">the contact form</a>.</p>
+		</div>
+	</main>
+</Suite>
+<style is:global>
+	.legal h2 { margin-top: 40px; font-size: 22px; letter-spacing: -.03em; line-height: 1.25 }
+	.legal p, .legal ul { margin-top: 12px; line-height: 1.65 }
+	.legal ul { padding-left: 20px }
+	.legal li + li { margin-top: 6px }
+	.legal a { color: var(--ink); text-underline-offset: 3px }
+</style>

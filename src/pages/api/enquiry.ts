@@ -11,7 +11,7 @@ const json = (body: unknown, status = 200) =>
 async function handleForm(request: Request, redirect: (path: string, status: 303) => Response) {
 	const wantsJson = request.headers.get("accept")?.includes("application/json");
 	const fail = (error: string, status: number) => (wantsJson ? json({ ok: false, error }, status) : new Response(error, { status }));
-	const done = () => (wantsJson ? json({ ok: true }) : redirect("/thank-you", 303));
+	const done = () => (wantsJson ? json({ ok: true }) : redirect("/thank-you?from=enquiry", 303));
 
 	let form: FormData;
 	try {

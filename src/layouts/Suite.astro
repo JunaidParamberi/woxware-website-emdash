@@ -4,6 +4,7 @@ import "@fontsource/figtree/400.css";
 import "@fontsource/figtree/500.css";
 import "@fontsource/figtree/600.css";
 import "@fontsource/figtree/700.css";
+import "@fontsource/poppins/500.css";
 import "@fontsource/poppins/600.css";
 import "@fontsource/poppins/700.css";
 import "../styles/suite.css";
@@ -45,17 +46,21 @@ const pageCtx = createPublicPageContext({
 		{!index && <meta name="robots" content="noindex" />}
 		<link rel="icon" type="image/svg+xml" href="/images/wox.svg" />
 		<EmDashHead page={pageCtx} />
+		<script is:inline>
+			// Motion plays only when the visitor has not asked to reduce it.
+			if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+		</script>
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
-		<div class="wx" id="top" style="font-family: Figtree, sans-serif; font-size: 18px; line-height: 1.55; overflow-x: clip">
-			<script is:inline>
-				// Runs before anything is drawn, so a saved dark choice never flashes white.
-				try { if (localStorage.getItem("theme") === "dark") document.getElementById("top").classList.add("dark"); } catch {}
-			</script>
+		<div class="wx" id="top" style="font-family: Figtree, sans-serif; font-size: 16px; line-height: 1.6; overflow-x: clip">
 			<slot />
 			<Footer email={email} phone={phone} />
 		</div>
 		<EmDashBodyEnd page={pageCtx} />
+		<script>
+			import { startReveals } from "../scripts/reveal";
+			startReveals();
+		</script>
 	</body>
 </html>

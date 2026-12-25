@@ -1,0 +1,36 @@
+---
+import Legal from "../layouts/Legal.astro";
+import { loginUrl } from "../data/suite/packages";
+---
+<Legal title="Terms of service" description="The terms for using the Woxware website and subscribing to a Woxware package." updated="25 December 2026">
+	<p>These terms cover the Woxware website and the Woxware packages: Starter, Growth and Business. By subscribing to a package you agree to them.</p>
+
+	<h2>What you get</h2>
+	<p>Each package gives you a Woxware workspace on its own cloud server. The server size depends on the package you choose. Every package includes the same apps and AI agents: accounting, projects, task management, CRM, AI agents and customization. The software is open source, so there is no fee for each user.</p>
+
+	<h2>Subscriptions and payment</h2>
+	<ul>
+		<li>Packages are paid monthly or yearly, in UAE dirhams (AED), at the price shown on the website when you subscribe.</li>
+		<li>Payments are processed by Stripe. We never see or store your full card details.</li>
+		<li>Your subscription renews automatically at the end of each paid period until you cancel it.</li>
+		<li>Each email address can hold one subscription. If you subscribe again with the same email, you are sent to your existing account.</li>
+	</ul>
+
+	<h2>Your account</h2>
+	<p>After you pay, we email you a link to set your password. You can manage your subscription at <a href={loginUrl}>{new URL(loginUrl).host}</a>. Keep your password private. You are responsible for what happens under your account.</p>
+
+	<h2>Cancelling</h2>
+	<p>You can cancel online at any time. You keep access until the end of the period you have paid for, and you are not charged again. See the <a href="/refunds">refund policy</a> for what happens to payments already made.</p>
+
+	<h2>Your data</h2>
+	<p>The data you put into your workspace belongs to you. We use it only to run your workspace and support you. The <a href="/privacy">privacy policy</a> explains what we collect and why.</p>
+
+	<h2>Fair use</h2>
+	<p>Do not use Woxware for anything unlawful, to send spam, or in a way that harms the service or other customers. We may suspend an account that does, and we will tell you why.</p>
+
+	<h2>Changes to prices or these terms</h2>
+	<p>If we change a package price, the new price applies from your next renewal, and we will email you before it does. If we change these terms in a way that matters, we will update the date at the top of this page and let subscribers know.</p>
+
+	<h2>Liability</h2>
+	<p>We work to keep your workspace available and your data safe, but we cannot promise the service will never be interrupted. As far as the law allows, our total liability to you is limited to what you paid us in the twelve months before the claim.</p>
+</Legal>
